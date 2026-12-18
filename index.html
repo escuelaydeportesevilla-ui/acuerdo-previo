@@ -37,6 +37,8 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 
 input,select,textarea{display:block;width:100%;max-width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid #D6D2C6;border-radius:9px;background:#fff;color:var(--ink);min-height:44px}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}
 input[type=checkbox]{min-height:0}
+input:not([type=email]):not([type=password]):not([type=url]):not(.nm),textarea{text-transform:uppercase}
+input::placeholder,textarea::placeholder{text-transform:none}
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--ora)}
 input[readonly]{background:#F3F1EC}
@@ -159,7 +161,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "5.0";
+const APP_VERSION = "5.1";
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
 
 const DEPORTES=["Fútbol Sala","Fútbol Siete","Baloncesto","Voleibol","Rugby","Hockey sobre Patines","Hockey Línea","Tenis","Pádel"];
@@ -180,12 +182,13 @@ function toast(m){const t=document.createElement("div");t.className="toast";t.te
 function roman(n){const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let r="";for(const[v,l]of m)while(n>=v){r+=l;n-=v}return r}
 function temporada(){const d=new Date();const y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return y+"-"+(y+1)}
 function competicion(){const t=temporada();return roman(parseInt(t)-1984)+" JUEGOS DEPORTIVOS MUNICIPALES "+t}
-function opts(a,sel){return a.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("")}
+function opts(a,sel){return a.map(x=>`<option ${sel&&norm(x)===norm(sel)?"selected":""}>${esc(x)}</option>`).join("")}
 function fd(f,h){if(!f)return"—";const d=new Date(f+"T"+(h||"00:00"));return d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})+(h?" · "+h:"")}
 function fdt(s){if(!s)return"—";const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
 const mt=a=>new Date(a.fecha+"T"+(a.hora||"00:00")).getTime();
 const hTo=a=>(mt(a)-Date.now())/36e5;
 function chip(e,a){const t=a&&e==="propuesto"&&SES?.perfil?.rol==="coord"&&!a.soyProponente?"Te toca responder":ESTADOS[e]||e;return`<span class="chip st-${e}">${esc(t)}</span>`}
+function U(v){return String(v||"").toUpperCase()}
 function catTxt(o){return((o.categoria||"")+" "+(o.genero||"")).trim().toUpperCase()}
 function liga(a){return[a.deporte&&a.deporte.toUpperCase(),catTxt(a),a.grupo].filter(Boolean).join(" · ")}
 function dniOk(v){v=String(v||"").toUpperCase().replace(/[\s.-]/g,"");const L="TRWAGMYFPDXBNJZSQVHLCKE";let m=v.match(/^(\d{8})([A-Z])$/);if(m)return L[+m[1]%23]===m[2];m=v.match(/^([XYZ])(\d{7})([A-Z])$/);if(m)return L[+("XYZ".indexOf(m[1])+m[2])%23]===m[3];return false}
@@ -291,13 +294,13 @@ function vLogin(){const t=VIEW.tab;const back=`<button onclick="go('home')">Volv
   <div id="lgErr"></div><div class="row" style="margin-top:14px"><button class="p" onclick="loginCoord(this)">Entrar</button>${back}</div>
   <p class="note" style="margin-top:14px">¿Sin cuenta? <button class="ghost" onclick="go('registro')">Solicitar acceso</button></p></div>`;
   if(t==="arb")return`<div class="card"><h2>Árbitros</h2>
-  <label for="lgUsu">Usuario</label><input id="lgUsu" autocomplete="username" autocapitalize="none">
+  <label for="lgUsu">Usuario</label><input id="lgUsu" class="nm" autocomplete="username" autocapitalize="none">
   <label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password">
   <label for="lgDni">Tu DNI/NIE</label><input id="lgDni" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')loginArb(this)">
   <p class="note">Tu DNI queda registrado en cada acceso y en las actas que firmes.</p>
   <div id="lgErr"></div><div class="row" style="margin-top:14px"><button class="p" onclick="loginArb(this)">Entrar</button>${back}</div></div>`;
   if(t==="imd")return`<div class="card"><h2>IMD · consulta</h2>
-  <label for="lgUsu">Usuario</label><input id="lgUsu" autocomplete="username" autocapitalize="none">
+  <label for="lgUsu">Usuario</label><input id="lgUsu" class="nm" autocomplete="username" autocapitalize="none">
   <label for="lgPass">Contraseña</label><input id="lgPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginIMD(this)">
   <div id="lgErr"></div><div class="row" style="margin-top:14px"><button class="p" onclick="loginIMD(this)">Entrar</button>${back}</div></div>`;
   return`<div class="card"><h2>Gestión de la app</h2>
@@ -368,7 +371,7 @@ function filtraDir(){const q=norm($("dQ").value);const L=(DIR||[]).filter(u=>!u.
    <div class="row" style="margin-top:6px"><a href="tel:${esc(u.tel)}"><button class="s" type="button">Llamar</button></a>${telWa(u.tel)?waBtn(u.tel,"Hola, soy "+SES.perfil.nombre+" ("+((SES.perfil.equipos||[])[0]?.nombre||"")+"). ","WhatsApp"):""}</div></div>`).join("")||`<p class="note">Sin resultados.</p>`}
 
 /* --- Nueva propuesta --- */
-function equiposRivales(mi){const L=[];(DIR||[]).filter(u=>!u.yo).forEach(u=>u.equipos.forEach(e=>{if(!mi||(e.deporte===mi.deporte&&e.categoria===mi.categoria))L.push({uid:u.id,coord:u.nombre,tel:u.tel,...e})}));return L.sort((a,b)=>(a.grupo===mi?.grupo?0:1)-(b.grupo===mi?.grupo?0:1)||a.nombre.localeCompare(b.nombre))}
+function equiposRivales(mi){const L=[];(DIR||[]).filter(u=>!u.yo).forEach(u=>u.equipos.forEach(e=>{if(!mi||(norm(e.deporte)===norm(mi.deporte)&&norm(e.categoria)===norm(mi.categoria)))L.push({uid:u.id,coord:u.nombre,tel:u.tel,...e})}));return L.sort((a,b)=>(a.grupo===mi?.grupo?0:1)-(b.grupo===mi?.grupo?0:1)||a.nombre.localeCompare(b.nombre))}
 let ROL="local";
 function vNuevo(){const eq=SES.perfil.equipos||[];ROL="local";
   if(!eq.some(eqOk))return`<div class="card"><h2>Proponer suspensión</h2><div class="warn">Aún no tienes ningún equipo validado. En cuanto la gestión lo valide podrás proponer suspensiones.</div><button onclick="go('coord','equipos')">Ver mis equipos</button></div>`;
@@ -511,7 +514,7 @@ function filtros(conEstado){const f=VIEW.f;return`<div class="card"><div class="
   ${conEstado?`<div><label for="fEst">Estado</label><select id="fEst" onchange="filtrar()"><option value="">Todos</option>${Object.entries(ESTADOS).map(([k,v])=>`<option value="${k}" ${f.est===k?"selected":""}>${v}</option>`).join("")}</select></div>
   <div><label for="fDis">Distrito</label><select id="fDis" onchange="filtrar()"><option value="">Todos</option>${opts(DISTRITOS,f.dis)}</select></div>`:""}</div></div><div id="fRes"></div>`}
 function filtrar(){const v=id=>$(id)?.value||"";const f={dep:v("fDep"),cat:v("fCat"),dis:v("fDis"),gru:v("fGru").toUpperCase(),est:v("fEst"),fec:v("fFec")};VIEW.f=f;
-  const r=DATA.acuerdos.filter(a=>(!f.dep||a.deporte===f.dep)&&(!f.cat||a.categoria===f.cat)&&(!f.dis||a.distrito===f.dis)&&(!f.gru||String(a.grupo).includes(f.gru))&&(!f.est||a.estado===f.est)&&(!f.fec||a.fecha===f.fec)).sort((x,y)=>mt(x)-mt(y));
+  const r=DATA.acuerdos.filter(a=>(!f.dep||norm(a.deporte)===norm(f.dep))&&(!f.cat||norm(a.categoria)===norm(f.cat))&&(!f.dis||norm(a.distrito)===norm(f.dis))&&(!f.gru||String(a.grupo).includes(f.gru))&&(!f.est||a.estado===f.est)&&(!f.fec||a.fecha===f.fec)).sort((x,y)=>mt(x)-mt(y));
   $("fRes").innerHTML=r.length?r.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Sin acuerdos. Si tu partido no aparece, se juega.</p></div>`}
 
 /* ===== IMD y gestión ===== */

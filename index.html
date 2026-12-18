@@ -327,12 +327,12 @@ function vNuevo(){const eq=SES.perfil.equipos||[];ROL="local";
 <div id="nvAemetBox"><label for="nvAem">Aviso AEMET</label><select id="nvAem">${opts(["Sin aviso (previsión)","Amarillo","Naranja","Rojo"])}</select></div>
 <label for="nvJus">Explicación breve</label><textarea id="nvJus" placeholder="Ej.: pista descubierta encharcada, aviso naranja toda la tarde."></textarea>
 <label for="nvFoto">Foto (opcional · se borra a los 10 días)</label><input id="nvFoto" type="file" accept="image/*">
-<details><summary>Más datos (se rellenan solos)</summary>
+<div id="nvAviso"></div>
+<details><summary>Opcional: jornada, jugadores y fecha alternativa</summary>
 <div class="g2"><div><label for="nvJor">Jornada</label><input id="nvJor" type="number" min="1" inputmode="numeric"></div><div><label for="nvJug">Jugadores convocados</label><input id="nvJug" type="number" min="0" inputmode="numeric" value="10"></div></div>
-<label for="nvProp">Propuesta</label><select id="nvProp" onchange="$('nvNF').classList.toggle('hide',this.value!=='fecha')"><option value="imd">Aplazar; nueva fecha la fija el IMD</option><option value="fecha">Aplazar a una fecha ya acordada</option></select>
+<label class="chk" style="margin-bottom:0"><input type="checkbox" id="nvProp" onchange="$('nvNF').classList.toggle('hide',!this.checked)"><span>Ya hemos acordado otra fecha</span></label>
 <div id="nvNF" class="hide"><div class="g2"><div><label for="nvNFe">Nueva fecha</label><input id="nvNFe" type="date"></div><div><label for="nvNHo">Hora</label><input id="nvNHo" type="time"></div></div><label for="nvNTe">Lugar</label><input id="nvNTe"></div>
-<label for="nvComp">Competición</label><input id="nvComp" value="${esc(competicion())}">
-<div class="g2"><div><label for="nvGru">Grupo</label><input id="nvGru" autocapitalize="characters"></div><div><label for="nvDis">Distrito</label><select id="nvDis">${opts(DISTRITOS)}</select></div></div>
+<p class="note" style="margin:10px 0 0">Si no indicas fecha alternativa, la nueva fecha la fija el IMD.</p>
 </details>
 <label class="chk"><input type="checkbox" id="nvDecl"><span>Declaro que es una causa sobrevenida y que la información es veraz.</span></label>
 <div id="nvMsg"></div><button class="p full" onclick="crear(this)">Enviar al rival</button></div>`}
@@ -340,7 +340,7 @@ function nvRol(r){ROL=r;$("sgL").classList.toggle("on",r==="local");$("sgV").cla
 function miEq(){return(SES.perfil.equipos||[])[+$("nvMi").value]||{}}
 function nvEquipo(){const e=miEq();const R=equiposRivales(e);
   $("nvRiv").innerHTML=R.map((x,i)=>`<option value="${i}">${esc(x.nombre)}${x.grupo&&x.grupo===e.grupo?"":" · "+esc(x.grupo||catTxt(x))}</option>`).join("")+`<option value="otro">Otro equipo (sin coordinador en la app)</option>`;
-  $("nvRiv")._R=R;$("nvGru").value=e.grupo||"";if(e.distrito)$("nvDis").value=e.distrito;nvRival()}
+  $("nvRiv")._R=R;$("nvAviso").innerHTML=(!e.grupo||!e.distrito)?`<div class="warn">A tu equipo le faltan el grupo o el distrito. Complétalos una vez en <button class="ghost" type="button" onclick="go('coord','equipos')"><b>Mis equipos</b></button> y no tendrás que volver a ponerlos.</div>`:"";nvRival()}
 function rivalSel(){const v=$("nvRiv").value;return v==="otro"?null:$("nvRiv")._R[+v]}
 function nvRival(){$("nvOtroBox").classList.toggle("hide",$("nvRiv").value!=="otro");nvLugar()}
 function nvLugar(){const e=miEq(),r=rivalSel();const v=ROL==="local"?e.campo:r?.campo;if(v&&!$("nvIns").dataset.pegado)$("nvIns").value=v}
@@ -367,9 +367,9 @@ function pegar(){const t=$("nvPaste").value;if(!t.trim())return;const ok=[];
   $("nvPasteMsg").innerHTML=ok.length?`<div class="ok">Rellenado: ${esc(ok.join(", "))}. Revisa y elige el motivo.</div>`:`<div class="warn">No he reconocido el formato. Rellena los campos a mano.</div>`}
 async function crear(b){const g=id=>$(id).value.trim();const e=miEq(),r=rivalSel();
   const rivalNom=r?r.nombre:g("nvOtro").toUpperCase();
-  const d={competicion:g("nvComp"),temporada:temporada(),deporte:e.deporte,categoria:e.categoria,genero:e.genero,distrito:g("nvDis"),grupo:g("nvGru"),jornada:g("nvJor"),
+  const d={competicion:competicion(),temporada:temporada(),deporte:e.deporte,categoria:e.categoria,genero:e.genero,distrito:e.distrito||"",grupo:e.grupo||"",jornada:g("nvJor"),
     fecha:g("nvFec"),hora:g("nvHor"),local:ROL==="local"?e.nombre:rivalNom,visitante:ROL==="local"?rivalNom:e.nombre,lugar:g("nvIns"),propone:ROL,rival_id:r?r.uid:"",
-    motivo:g("nvMot"),aviso_aemet:g("nvMot")==="meteo"?g("nvAem"):"",justificacion:g("nvJus"),jugadores:g("nvJug"),propuesta:g("nvProp"),nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
+    motivo:g("nvMot"),aviso_aemet:g("nvMot")==="meteo"?g("nvAem"):"",justificacion:g("nvJus"),jugadores:g("nvJug"),propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
   const er=[];if(!rivalNom)er.push("Indica el rival.");if(!d.fecha||!d.hora)er.push("Falta fecha u hora.");if(!d.lugar)er.push("Falta el lugar.");
   if(d.justificacion.length<10)er.push("Explica brevemente el motivo.");if(d.propuesta==="fecha"&&(!d.nueva_fecha||!d.nueva_hora))er.push("Indica la nueva fecha y hora.");
   if(!$("nvDecl").checked)er.push("Marca la declaración.");

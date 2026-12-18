@@ -113,6 +113,27 @@ img.ev{max-width:100%;border-radius:9px;border:1px solid var(--line);margin-top:
 .acta th{background:#F3E3C2;width:36%}
 .acta .sec{font-weight:700;font-size:12.5px;text-transform:uppercase;margin:12px 0 4px}
 .acta .foot{font-size:11px;color:#444;margin-top:10px}
+
+.hero{position:relative;overflow:hidden;margin:-12px -12px 14px;padding:26px 18px 22px;background:linear-gradient(160deg,#F2B41C 0%,#E5A50A 45%,#B85C00 100%);color:#fff}
+.hero img.ic{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hero h2{font-size:30px;line-height:1.05;margin:14px 0 6px;font-weight:800;color:#fff;max-width:14ch}
+.hero p{margin:0;font-size:15.5px;max-width:34ch;color:#FFF7E6}
+.hero .rain{position:absolute;right:-20px;top:0;width:130px;height:100%;opacity:.22;pointer-events:none}
+.hero .cta{margin-top:16px;background:var(--navy);border-color:var(--navy);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:14px 12px;min-height:118px;border-radius:14px;border:1px solid var(--line);background:#fff}
+.tile svg{width:30px;height:30px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{color:var(--navy);font-size:15.5px;line-height:1.2}
+.tile span{color:var(--mut);font-size:12.5px;font-weight:400;line-height:1.3}
+.tile.main{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;background:var(--navy);border-color:var(--navy)}
+.tile.main svg{stroke:var(--gold)}.tile.main b{color:#fff}.tile.main span{color:#C9D3F0}
+.stat{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.stat b{font-size:26px;color:var(--ora)}
+.steps{counter-reset:st;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:st;position:relative;padding:0 0 14px 44px}
+.steps li:before{content:counter(st);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;display:grid;place-items:center}
+.steps b{display:block;color:var(--navy)}
+.ver{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mut);margin-top:6px}
 footer{color:var(--mut);font-size:12.5px;text-align:center;padding:14px 14px calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
@@ -132,11 +153,13 @@ footer a{color:var(--navy)}
   <img src="icons/logo-ed.jpg" alt="Escuela & Deporte" width="170" height="84">
   App propiedad de <b>Escuela &amp; Deporte</b> · <a href="https://www.escuelaydeporte.com" target="_blank" rel="noopener">escuelaydeporte.com</a><br>
   © <span id="anio"></span> Todos los derechos reservados · Herramienta de apoyo a los Juegos Deportivos Municipales de Sevilla (art. 42 Normativa General JJDDMM)<br>
-  <button class="ghost s" onclick="go('login','gestor')">Acceso gestión</button>
+  <button class="ghost s" onclick="go('info','como')">Cómo funciona</button> · <button class="ghost s" onclick="go('info','norma')">Normativa</button> · <button class="ghost s" onclick="go('login','gestor')">Gestión</button>
+  <div class="ver" id="ver"></div>
 </footer>
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
+const APP_VERSION = "5.0";
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
 
 const DEPORTES=["Fútbol Sala","Fútbol Siete","Baloncesto","Voleibol","Rugby","Hockey sobre Patines","Hockey Línea","Tenis","Pádel"];
@@ -205,6 +228,7 @@ async function render(){
   $("btnOut").classList.toggle("hide",!SES);
   const r=SES?.perfil?.rol;
   $("hdrSub").textContent=r==="coord"?SES.perfil.nombre:r==="arb"?"Árbitro · "+(SES.perfil.nombre||SES.perfil.dni):r==="imd"?"IMD · consulta":r==="gestor"?"Gestión":"Suspensión acordada de partidos";
+  if(VIEW.v==="info"){$("app").innerHTML=vInfo();return}
   if(!SES){$("app").innerHTML=VIEW.v==="registro"?vRegistro():VIEW.v==="login"?vLogin():vHome();afterRender();return}
   if(VIEW.v==="home"||VIEW.v==="login")VIEW.v=r;
   $("app").innerHTML=`<div class="card"><p class="note">Cargando…</p></div>`;
@@ -213,20 +237,53 @@ async function render(){
   afterRender()}
 
 /* ===== Portada y acceso ===== */
-function vHome(){return vInstall()+`
-<div class="card"><h2>¿Partido en duda por lluvia o imprevisto?</h2>
-<p class="note" style="margin-top:0">Acuerda la suspensión con el rival y el árbitro antes de que nadie se desplace.</p>
-<div class="roles" style="margin-top:12px">
-<button class="role" onclick="go('login','coord')"><div class="ic">C</div><div><b>Coordinador/a de equipo</b><span>Proponer o aceptar una suspensión</span></div></button>
-<button class="role" onclick="go('login','arb')"><div class="ic">A</div><div><b>Árbitro</b><span>Usuario común + tu DNI</span></div></button>
-<button class="role" onclick="go('login','imd')"><div class="ic">I</div><div><b>IMD</b><span>Consulta y exportación</span></div></button>
-</div>
-<button class="p full" style="margin-top:14px" onclick="go('registro')">Solicitar acceso como coordinador/a</button></div>
-<div class="card"><h2>Cómo funciona</h2><div class="tl">
-<div><b>1. Propones</b><small>Eliges tu partido y el motivo. Puedes pegar la fila del calendario del IMD.</small></div>
-<div><b>2. El rival acepta</b><small>Le llega el aviso al momento. Sin su aceptación, se juega.</small></div>
-<div><b>3. El árbitro confirma</b><small>Con su DNI. Nadie se desplaza.</small></div>
-<div><b>4. El IMD lo consulta</b><small>Y lo traslada a su calendario.</small></div></div></div>`}
+const ICO={
+ coord:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.4"/></svg>',
+ arb:'<svg viewBox="0 0 24 24"><path d="M3 10h9.5a4.5 4.5 0 1 1-4.3 5.8L3 14z"/><circle cx="12.5" cy="14.5" r="1.4"/><path d="M14 6l2-3M18 8l3-1.5M17 4.5l1.5-2"/></svg>',
+ imd:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/></svg>',
+ alta:'<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c.6-3.6 3.3-5.5 7-5.5 1.6 0 3 .4 4.1 1.1M18 14v6M15 17h6"/></svg>',
+ como:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2.5v3M16 2.5v3M8 15l2.5 2.5L16 12"/></svg>',
+ norma:'<svg viewBox="0 0 24 24"><path d="M6 2.5h9l4 4V21a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 21z"/><path d="M14.5 2.5V7h4.5M9 12h7M9 15.5h7M9 19h4"/></svg>',
+ inst:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18.5h4"/></svg>'};
+const RAIN=`<svg class="rain" viewBox="0 0 150 300" aria-hidden="true">${Array.from({length:18},(_,i)=>{const x=10+(i*37)%140,y=(i*53)%280;return`<path d="M${x} ${y}c-6 9-9 14-9 18a9 9 0 0 0 18 0c0-4-3-9-9-18z" fill="#fff"/>`}).join("")}</svg>`;
+function tile(ic,t,sub,act,cls=""){return`<button class="tile ${cls}" onclick="${act}">${ICO[ic]}<div><b>${t}</b><span style="display:block">${sub}</span></div></button>`}
+function vHome(){return`<section class="hero">${RAIN}
+<img class="ic" src="icons/icon-192.png" alt="">
+<h2>Que nadie se desplace en balde</h2>
+<p>Si llueve o surge un imprevisto, acordad la suspensión del partido con el rival y el árbitro antes de salir de casa.</p>
+<button class="cta" onclick="go('login','coord')">Entrar como coordinador/a</button></section>
+${vInstall()}
+<div class="tiles">
+${tile("alta","Solicitar acceso","Coordinadores de equipo","go('registro')","main")}
+${tile("coord","Coordinadores","Proponer o aceptar","go('login','coord')")}
+${tile("arb","Árbitros","Alertas y conformidad","go('login','arb')")}
+${tile("imd","IMD","Consulta y exportación","go('login','imd')")}
+${tile("como","Cómo funciona","4 pasos y dudas","go('info','como')")}
+${tile("norma","Normativa","Arts. 19, 37, 42 y 51","go('info','norma')")}
+${!standalone()&&!INSTALL&&!isIOS()?tile("inst","Instalar app","Desde el menú del navegador","go('info','instalar')"):""}
+</div>`}
+function vInfo(){const t=VIEW.tab;const back=`<button class="s" onclick="go(SES?SES.perfil.rol:'home')">← Volver</button>`;
+ if(t==="como")return`<div class="card"><h2>Cómo funciona</h2><ol class="steps">
+ <li><b>El equipo afectado propone</b>Elige el partido (o pega la fila del calendario del IMD), el motivo y, si quiere, una foto.</li>
+ <li><b>El rival acepta o rechaza</b>Le llega a su app y por correo; además puedes avisarle por WhatsApp con un toque.</li>
+ <li><b>El árbitro da conformidad</b>Entra con la clave común y su DNI, ve las alertas de su liga y firma.</li>
+ <li><b>Nadie se desplaza</b>El acta queda registrada y el IMD la consulta para fijar la nueva fecha.</li></ol></div>
+ <div class="card"><h2>Dudas frecuentes</h2><dl class="kv">
+ <dt>¿Y si el rival no responde?</dt><dd style="font-weight:400">No hay acuerdo: el partido se mantiene. Llámale desde la app.</dd>
+ <dt>¿Puede proponer el visitante?</dt><dd style="font-weight:400">Sí, cualquiera de los dos equipos.</dd>
+ <dt>¿Qué pasa con la nueva fecha?</dt><dd style="font-weight:400">La fija el IMD, salvo que ya la hayáis acordado y la indiquéis.</dd>
+ <dt>¿Se guardan las fotos?</dt><dd style="font-weight:400">Solo 10 días; después se borran solas.</dd>
+ <dt>¿Quién ve mis datos?</dt><dd style="font-weight:400">Los demás coordinadores ven tu nombre, club, equipos y móvil. El DNI solo la gestión.</dd></dl></div>${back}`;
+ if(t==="norma")return`<div class="card"><h2>Base normativa</h2><p class="note" style="margin-top:0">Normativa General de los JJDDMM del IMD de Sevilla. Resumen orientativo.</p><dl class="kv">
+ <dt>Art. 42 · Suspensión</dt><dd style="font-weight:400">Los equipos y el árbitro pueden acordar la nueva fecha, que se refleja en el acta. Sin acuerdo, la fija el IMD.</dd>
+ <dt>Art. 19 · Árbitro</dt><dd style="font-weight:400">Puede suspender por fuerza mayor o por una deficiencia grave de la instalación.</dd>
+ <dt>Art. 37 · Fecha oficial</dt><dd style="font-weight:400">El partido cuenta como celebrado en la fecha del calendario aunque se juegue otro día.</dd>
+ <dt>Art. 51 · Cambios voluntarios</dt><dd style="font-weight:400">Son otra cosa: se piden en la web del IMD y llevan tasa. Esta app es para causas sobrevenidas.</dd></dl>
+ <p style="margin-bottom:0"><a href="https://imd.sevilla.org/programas-deportivos/juegos-deportivos-municipales" target="_blank" rel="noopener">Ver normativa completa en la web del IMD</a></p></div>${back}`;
+ return`<div class="card"><h2>Instalar la app</h2><ol class="steps">
+ <li><b>Android (Chrome)</b>Menú ⋮ → «Instalar aplicación» o «Añadir a pantalla de inicio».</li>
+ <li><b>iPhone (Safari)</b>Botón Compartir → «Añadir a pantalla de inicio».</li>
+ <li><b>Listo</b>Tendrás el icono naranja junto a tus apps.</li></ol></div>${back}`}
 function vLogin(){const t=VIEW.tab;const back=`<button onclick="go('home')">Volver</button>`;
   if(t==="coord")return`<div class="card"><h2>Coordinadores</h2>
   <label for="lgMail">Correo electrónico</label><input id="lgMail" type="email" autocomplete="username">
@@ -505,6 +562,8 @@ function verActa(id){const a=DATA.acuerdos.find(x=>x.id===id);const ac=(a._hist|
   $("modal").classList.remove("hide")}
 
 $("anio").textContent=new Date().getFullYear();
+$("ver").textContent="App v"+APP_VERSION+" · GS …";
+fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"info"})}).then(r=>r.json()).then(j=>{$("ver").textContent="App v"+APP_VERSION+" · GS v"+(j.ok&&j.version?j.version:"anterior a 5.0")}).catch(()=>{$("ver").textContent="App v"+APP_VERSION+" · GS sin conexión"});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 render();
 </script>

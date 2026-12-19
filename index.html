@@ -242,6 +242,11 @@ button.ok2{background:var(--grn);border-color:var(--grn);color:#fff}
 .rcard a button{min-height:40px;padding:6px 10px}
 .rcard .x{border:0;background:transparent;min-height:40px;padding:0 6px;color:var(--mut);font-size:20px}
 input[type=date],input[type=time]{padding:10px 8px;font-size:15px}
+#nvMi,#nvRivQ{font-size:13.5px;letter-spacing:-.1px;padding-left:10px;padding-right:8px}
+.acres b,.rcard b{font-size:13.5px}
+.item .t{font-size:14.5px;letter-spacing:-.1px}
+#modalBox>h2{font-size:16px!important;letter-spacing:-.1px}
+.eqN{font-size:14px}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
@@ -270,7 +275,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "7.5";
+const APP_VERSION = "7.6";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -313,6 +318,7 @@ function readImg(file){return new Promise(res=>{if(!file)return res(null);const 
 let INSTALL=null;
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(isIOS()){const m=document.querySelector('meta[name=viewport]');m&&m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1')}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(!SES)render()});
 addEventListener("appinstalled",()=>{INSTALL=null;toast("App instalada");render()});
 function vInstall(){if(standalone())return"";
@@ -583,7 +589,7 @@ function buscaRival(){const q=norm($("nvRivQ").value);const box=$("nvRivRes");
 function selRival(i){RIVAL=TODOS[i];$("nvRivQ").value=RIVAL.nombre;$("nvRivRes").classList.add("hide");pintaRival();nvLugar()}
 function selOtro(){RIVAL=null;$("nvRivQ").value=$("nvRivQ").value.trim().toUpperCase();$("nvRivRes").classList.add("hide");pintaRival(true);nvLugar()}
 function pintaRival(otro){const c=$("nvRivSel");if(!c)return;
-  if(RIVAL){const r=RIVAL;c.innerHTML=`<div class="rcard"><div class="q"><span>Coordinador</span><b>${esc(r.coord)}</b><span>${esc(r.ent||"")}</span></div><button type="button" class="x" aria-label="Quitar rival" onclick="RIVAL=null;$('nvRivQ').value='';pintaRival();$('nvRivQ').focus()">×</button>
+  if(RIVAL){const r=RIVAL;c.innerHTML=`<div class="rcard"><div class="q"><b style="overflow-wrap:anywhere">${esc(r.nombre)}</b><span>${esc(catTxt(r))}${r.grupo?" · "+esc(r.grupo):""}</span><span style="margin-top:6px">Coordinador: <b style="display:inline;font-size:13.5px">${esc(r.coord)}</b></span></div><button type="button" class="x" aria-label="Quitar rival" onclick="RIVAL=null;$('nvRivQ').value='';pintaRival();$('nvRivQ').focus()">×</button>
    <div class="acc2">${telWa(r.tel)?waBtn(r.tel,"Hola "+String(r.coord).split(" ")[0]+", soy "+SES.perfil.nombre+". ","WhatsApp"):""}<a href="tel:${esc(r.tel)}"><button class="s" type="button">Llamar</button></a></div></div>`}
   else c.innerHTML=otro&&$("nvRivQ").value?`<p class="note" style="margin:6px 2px 0">Sin coordinador en la app: le mandarás el código por WhatsApp.</p>`:""}
 function rivalSel(){return RIVAL}

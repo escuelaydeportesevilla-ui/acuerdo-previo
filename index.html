@@ -155,6 +155,7 @@ body.nav main{padding-bottom:96px}
 .bnav .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .act{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:104px;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:left;position:relative}
+.ib{display:inline-flex;align-items:center;gap:8px;justify-content:center}.ib svg{width:22px;height:22px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .act svg{width:28px;height:28px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .act b{font-size:15px;color:var(--navy);line-height:1.2}
 .act .n{position:absolute;top:12px;right:12px;font-size:22px;font-weight:800;color:var(--ora)}
@@ -294,7 +295,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.8";
+const APP_VERSION = "8.9";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -575,6 +576,7 @@ function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;window._RSUG=[];
 <div id="nvPartido"></div>
 <div id="paso2" class="hide"><div class="paso"><span class="n">2</span><b>Coordinador del equipo rival</b></div>
 <p class="note" style="margin:0 0 6px">Su nombre y móvil figuran en «Datos de los equipos» del calendario del IMD.</p><div id="nvSug"></div>
+${("contacts" in navigator&&"ContactsManager" in window)?`<button type="button" class="full ib" style="margin-top:8px;min-height:50px" onclick="deContactos()">${ICO.coord}Buscar en mis contactos</button><div id="nvCtMsg"></div>`:""}
 <div class="ac" style="margin-top:8px"><input id="nvCoQ" class="nm" autocomplete="off" placeholder="Buscar por nombre o teléfono" oninput="buscaCo()" onfocus="buscaCo()" onblur="setTimeout(()=>$('nvCoRes')&&$('nvCoRes').classList.add('hide'),200)"><div id="nvCoRes" class="acres hide"></div></div></div>
 <div id="paso3" class="hide"><div class="paso"><span class="n">3</span><b>Motivo</b></div>
 <div class="chips" id="mots">${Object.keys(MOTIVOS).map(k=>`<button type="button" class="chipb" data-m="${k}" onclick="selMot('${k}')">${ICO["m_"+k]}${MOT_CORTO[k]}</button>`).join("")}</div>
@@ -631,6 +633,14 @@ function buscaCo(){const box=$("nvCoRes");const toks=String($("nvCoQ").value).to
   box.innerHTML=(toks.length?L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="addCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.tel)}</span></button>`).join(""):"")
     +`<button type="button" class="otro" onmousedown="event.preventDefault()" onclick="invitar()"><b>¿No aparece? Invítale a darse de alta</b><span>Le envías el enlace por WhatsApp</span></button>`;
   box.classList.remove("hide")}
+async function deContactos(){const m=$("nvCtMsg");try{const r=await navigator.contacts.select(["name","tel"],{multiple:false});if(!r||!r.length)return;
+  const c=r[0];const tels=(c.tel||[]).map(t=>String(t).replace(/\D/g,"").slice(-9)).filter(t=>t.length===9);const nom=(c.name||[])[0]||"";
+  if(!tels.length){m.innerHTML=`<div class="warn">Ese contacto no tiene móvil.</div>`;return}
+  const u=(DIR||[]).find(x=>!x.yo&&tels.includes(String(x.tel||"").replace(/\D/g,"").slice(-9)));
+  if(u){m.innerHTML="";addCo(u.id);toast("Encontrado: "+u.nombre);return}
+  const t=tels[0];const rv=FILA?(ROL==="local"?FILA.visitante:FILA.local):"";
+  m.innerHTML=`<div class="warn">${esc(nom||t)} (${esc(t)}) aún no está en la app.</div><a href="${esc(waUrl(t,`Hola. Soy ${SES.perfil.nombre}. Quiero proponerte suspender nuestro partido${FILA?" del "+fd(FILA.fecha,FILA.hora):""}${rv?" ("+rv+")":""}. Date de alta en Acuerdo Previo, es un minuto: ${location.origin+location.pathname}`))}" target="_blank" rel="noopener"><button type="button" class="wa full" style="min-height:50px">Invitarle por WhatsApp</button></a>`}
+  catch(e){m.innerHTML=`<div class="warn">No se pudo abrir la agenda. Búscalo abajo por nombre o teléfono.</div>`}}
 function addCo(id){const u=(DIR||[]).find(x=>x.id===id);if(u)RIVS=[u];$("nvCoQ").value="";$("nvCoRes").classList.add("hide");pintaCo()}
 function togCo(id){const i=RIVS.findIndex(x=>x.id===id);if(i>=0)RIVS.splice(i,1);else addCo(id);pintaCo()}
 function pintaCo(){const c=$("nvSug");if(!c)return;const u=RIVS[0];

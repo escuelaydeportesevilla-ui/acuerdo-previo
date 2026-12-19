@@ -286,7 +286,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.0";
+const APP_VERSION = "8.1";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -563,7 +563,7 @@ function vNuevo(){ROL="";MOT="";AEM="";RIVC=null;FILA=null;
 <textarea id="nvPaste" style="min-height:70px" aria-label="Línea del calendario" placeholder="19/12/2026 17:30 FUTSAL RC LABRADORES ALEVIN B GIRALDA SUR FUTSAL 0-0 CLUB REAL CIRCULO…" oninput="clearTimeout(window._pt);window._pt=setTimeout(leerFila,350)"></textarea>
 <div id="nvPartido"></div>
 <div id="paso2" class="hide"><div class="paso"><span class="n">2</span><b>Coordinador del equipo rival</b></div>
-<div class="ac"><input id="nvCoQ" class="nm" autocomplete="off" placeholder="Nombre, apellido, club o equipo" oninput="RIVC=null;pintaCo();buscaCo()" onfocus="buscaCo()" onblur="setTimeout(()=>$('nvCoRes')&&$('nvCoRes').classList.add('hide'),200)"><div id="nvCoRes" class="acres hide"></div></div><div id="nvCoSel"></div></div>
+<p class="note" style="margin:0 0 6px">Su nombre y teléfono figuran en «Datos de los equipos» del calendario del IMD.</p><div class="ac"><input id="nvCoQ" class="nm" autocomplete="off" placeholder="Apellidos, nombre, club, equipo o teléfono" oninput="RIVC=null;pintaCo();buscaCo()" onfocus="buscaCo()" onblur="setTimeout(()=>$('nvCoRes')&&$('nvCoRes').classList.add('hide'),200)"><div id="nvCoRes" class="acres hide"></div></div><div id="nvCoSel"></div></div>
 <div id="paso3" class="hide"><div class="paso"><span class="n">3</span><b>Motivo</b></div>
 <div class="chips" id="mots">${Object.keys(MOTIVOS).map(k=>`<button type="button" class="chipb" data-m="${k}" onclick="selMot('${k}')">${ICO["m_"+k]}${MOT_CORTO[k]}</button>`).join("")}</div>
 <div id="nvAemetBox" class="hide"><label>Nivel de aviso</label><div class="chips c4" id="aems">${[["","Sin aviso",""],["Amarillo","Amarillo","am"],["Naranja","Naranja","na"],["Rojo","Rojo","ro"]].map(([v,t,c])=>`<button type="button" class="chipb ${c}" data-a="${v}" onclick="selAem('${v}')">${t}</button>`).join("")}</div></div>
@@ -612,9 +612,10 @@ function pintaPartido(){const f=FILA;const okk=f.fecha&&f.hora&&f.local&&f.visit
   if(listo){const mio=ROL==="local"?f.local:f.visitante;$("nvDeclTxt").textContent=`Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${mio}, inscrito en los JJDDMM, y que la causa es sobrevenida y real.`;
     if(!RIVC){const rv=norm(ROL==="local"?f.visitante:f.local);const c=(DIR||[]).find(u=>!u.yo&&u.equipos.some(e=>norm(e.nombre)===rv));if(c){RIVC=c;$("nvCoQ").value=c.nombre;pintaCo(true)}}}}
 function buscaCo(){const q=norm($("nvCoQ").value);const box=$("nvCoRes");const rv=FILA?norm(ROL==="local"?FILA.visitante:FILA.local):"";
-  const L=(DIR||[]).filter(u=>!u.yo&&(!q||norm(u.nombre+" "+u.entidad+" "+u.equipos.map(e=>e.nombre).join(" ")).includes(q)))
+  const toks=String($("nvCoQ").value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
+  const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return true;const hay=norm(u.nombre+" "+u.entidad+" "+u.equipos.map(e=>e.nombre).join(" "))+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))})
     .sort((a,b)=>(b.equipos.some(e=>norm(e.nombre)===rv)-a.equipos.some(e=>norm(e.nombre)===rv))||a.nombre.localeCompare(b.nombre)).slice(0,8);
-  box.innerHTML=L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="selCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.entidad)}${u.equipos.length?" · "+esc(u.equipos.map(e=>e.nombre).join(", ")):""}</span></button>`).join("")
+  box.innerHTML=L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="selCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.entidad)} · ${esc(u.tel)}${u.equipos.length?" · "+esc(u.equipos.map(e=>e.nombre).join(", ")):""}</span></button>`).join("")
     +`<button type="button" class="otro" onmousedown="event.preventDefault()" onclick="invitar()"><b>¿No aparece? Invítale a darse de alta</b><span>Le envías el enlace por WhatsApp</span></button>`;
   box.classList.remove("hide")}
 function selCo(id){RIVC=(DIR||[]).find(u=>u.id===id);$("nvCoQ").value=RIVC.nombre;$("nvCoRes").classList.add("hide");pintaCo(true)}

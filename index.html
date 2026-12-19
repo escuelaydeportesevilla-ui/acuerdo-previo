@@ -25,7 +25,7 @@ header small{display:block;color:var(--ora);font-size:12.5px;font-weight:700;ove
 header .tt{flex:1}
 header button{flex:none}
 .wrap{max-width:780px;margin:0 auto}
-main{padding:12px 12px 40px}
+main{padding:12px 12px 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .card h2{font-size:17px;margin:0 0 8px;color:var(--navy)}
 .card h3{font-size:13px;margin:18px 0 6px;color:var(--ora);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--oraS);padding-bottom:4px}
@@ -135,7 +135,7 @@ img.ev{max-width:100%;border-radius:9px;border:1px solid var(--line);margin-top:
 .steps li{counter-increment:st;position:relative;padding:0 0 14px 44px}
 .steps li:before{content:counter(st);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;display:grid;place-items:center}
 .steps b{display:block;color:var(--navy)}
-.ver{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mut);margin-top:6px}
+.ver{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--mut);margin-top:2px}
 .pw{position:relative}.pw input{padding-right:52px}
 .pw .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);min-height:38px;width:44px;padding:0;border:0;background:transparent;display:grid;place-items:center}
 .pw .eye svg{width:22px;height:22px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -199,7 +199,7 @@ button.ok2{background:var(--grn);border-color:var(--grn);color:#fff}
 .hm .tile>div{min-width:0}
 .hm .tile.main{height:58px;padding:8px 16px;justify-content:flex-start}
 .hm .install{margin:0}
-footer{color:var(--mut);font-size:12.5px;text-align:center;padding:14px 14px calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}
@@ -221,16 +221,13 @@ footer a{color:var(--navy)}
 <main class="wrap" id="app"></main>
 <footer>
   <div id="colab"></div>
-  <img src="icons/logo-ed.jpg" alt="Escuela & Deporte" width="170" height="84">
-  App propiedad de <b>Escuela &amp; Deporte</b> · <a href="https://www.escuelaydeporte.com" target="_blank" rel="noopener">escuelaydeporte.com</a><br>
-  © <span id="anio"></span> Todos los derechos reservados · Herramienta de apoyo a los Juegos Deportivos Municipales de Sevilla (art. 42 Normativa General JJDDMM)<br>
-  <button class="ghost s" onclick="go('info','como')">Cómo funciona</button> · <button class="ghost s" onclick="go('info','norma')">Normativa</button> · <button class="ghost s" onclick="go('login','gestor')">Gestión</button>
-  <div class="ver" id="ver"></div>
+  © <span id="anio"></span> <b>Escuela &amp; Deporte</b> · <a href="https://www.escuelaydeporte.com" target="_blank" rel="noopener">escuelaydeporte.com</a>
+  <div class="ver"><button class="ghost s" style="font-size:12px;padding:0 4px" onclick="go('login','gestor')">Gestión</button> · <span id="ver"></span></div>
 </footer>
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "6.4";
+const APP_VERSION = "6.5";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -371,7 +368,7 @@ ${tile("arb","Árbitros","Alertas y firma","go('login','arb')")}
 ${tile("imd","IMD","Consulta","go('login','imd')")}
 ${tile("como","Cómo funciona","4 pasos","go('info','como')")}
 ${tile("norma","Normativa","Arts. 19, 37, 42, 51","go('info','norma')")}
-${!standalone()&&!INSTALL&&!isIOS()?tile("inst","Instalar app","En tu móvil","go('info','instalar')"):tile("como","Ayuda","Dudas frecuentes","go('info','como')")}
+${!standalone()&&!INSTALL&&!isIOS()?tile("inst","Instalar app","En tu móvil","go('info','instalar')"):tile("key","Gestión","Acceso interno","go('login','gestor')")}
 </div></div>`}
 function vInfo(){const t=VIEW.tab;const back=`<button class="s" onclick="go(SES?SES.perfil.rol:'home')">← Volver</button>`;
  if(t==="como")return`<div class="card"><h2>Cómo funciona</h2><ol class="steps">

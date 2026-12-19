@@ -16,7 +16,7 @@
 <style>
 :root{--gold:#E5A50A;--ora:#B85C00;--ora2:#9A4C00;--oraS:#FFF4E0;--navy:#0D2A78;--blue:#2E5FD3;--bluS:#EAF0FC;--bg:#F6F5F1;--card:#fff;--ink:#1B1D24;--mut:#5E6170;--line:#E4E1D8;--red:#B42318;--redS:#FDECEA;--grn:#1E7A46;--grnS:#E6F4EC;--r:12px}
 *{box-sizing:border-box;min-width:0}
-body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body{display:flex;flex-direction:column;min-height:var(--alto,100vh)}
 body>main{flex:1 0 auto;width:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
 header{background:#fff;border-top:6px solid var(--gold);border-bottom:3px solid var(--ora);padding:10px 14px;position:sticky;top:0;z-index:5}
@@ -252,7 +252,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "7.0";
+const APP_VERSION = "7.1";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -708,6 +708,8 @@ function verActa(id){const a=DATA.acuerdos.find(x=>x.id===id);const ac=(a._hist|
   $("modal").classList.remove("hide")}
 
 $("anio").textContent=new Date().getFullYear();
+function ajustaAlto(){const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty("--alto",Math.round(h)+"px")}
+ajustaAlto();addEventListener("resize",ajustaAlto);window.visualViewport&&visualViewport.addEventListener("resize",ajustaAlto);
 if(MOSTRAR_LOGO_IMD)$("splImd").innerHTML=`<div class="note">${TEXTO_LOGO_IMD}</div><img src="icons/logo-imd.jpg" alt="Instituto Municipal de Deportes de Sevilla"><div class="note" style="margin-top:6px">Prototipo en pruebas</div>`;
 function cierraSplash(){const sp=$("splash");if(!sp||sp.classList.contains("fuera"))return;sp.classList.add("fuera");setTimeout(()=>sp.remove(),550)}
 setTimeout(cierraSplash,5000);

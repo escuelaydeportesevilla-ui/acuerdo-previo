@@ -294,7 +294,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.5";
+const APP_VERSION = "8.6";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -383,7 +383,7 @@ function pintaNav(){let n=$("bnav");const r=SES?.perfil?.rol;document.body.class
   const A=DATA.acuerdos||[];let h="";
   if(r==="coord"){const p=A.filter(a=>a.estado==="propuesto"&&!a.soyProponente).length;
     h=navBtn("home","Inicio","coord","inicio")+navBtn("inbox","Pendientes","coord","pend",p)+`<button class="fab" onclick="go('coord','nuevo')"><span class="c">${ICO.plus}</span><span class="t">Proponer</span></button>`+navBtn("list","Acuerdos","coord","mios")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`}
-  else if(r==="arb"){const c=A.filter(a=>a.estado==="aceptado").length;h=navBtn("inbox","Alertas","arb","alertas",c)+navBtn("search","Por liga","arb","ligas")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`}
+  else if(r==="arb"){const c=A.filter(a=>a.estado==="aceptado").length;h=navBtn("inbox","Alertas","arb","alertas",c)+navBtn("search","Buscar","arb","ligas")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`}
   else if(r==="gestor")h=navBtn("list","Acuerdos","gestor","panel")+navBtn("coord","Coordinadores","gestor","coords")+navBtn("arb","Árbitros","gestor","accesos")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`;
   else h=navBtn("list","Acuerdos","imd","panel")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`;
   n.innerHTML=`<div class="in">${h}</div>`}
@@ -744,14 +744,12 @@ function vArb(){const tab=VIEW.tab||"alertas";const A=DATA.acuerdos;
   if(tab==="ligas"){afterFns.push(filtrar);body=filtros(false)}
   return body}
 function filtros(conEstado){const f=VIEW.f;return`<div class="card"><div class="g2">
-  <div><label for="fDep">Deporte</label><select id="fDep" onchange="filtrar()"><option value="">Todos</option>${opts(DEPORTES,f.dep)}</select></div>
-  <div><label for="fCat">Categoría</label><select id="fCat" onchange="filtrar()"><option value="">Todas</option>${opts(CATEGORIAS,f.cat)}</select></div>
-  <div><label for="fGru">Grupo</label><input id="fGru" placeholder="T-02" value="${esc(f.gru||"")}" oninput="filtrar()" autocapitalize="characters"></div>
+  <div style="grid-column:1/-1"><label for="fQ">Equipo o campo</label><input id="fQ" class="nm" placeholder="Buscar" value="${esc(f.q||"")}" oninput="filtrar()"></div>
   <div><label for="fFec">Fecha</label><input id="fFec" type="date" value="${esc(f.fec||"")}" onchange="filtrar()"></div>
   ${conEstado?`<div><label for="fEst">Estado</label><select id="fEst" onchange="filtrar()"><option value="">Todos</option>${Object.entries(ESTADOS).map(([k,v])=>`<option value="${k}" ${f.est===k?"selected":""}>${v}</option>`).join("")}</select></div>
-  <div><label for="fDis">Distrito</label><select id="fDis" onchange="filtrar()"><option value="">Todos</option>${opts(DISTRITOS,f.dis)}</select></div>`:""}</div></div><div id="fRes"></div>`}
-function filtrar(){const v=id=>$(id)?.value||"";const f={dep:v("fDep"),cat:v("fCat"),dis:v("fDis"),gru:v("fGru").toUpperCase(),est:v("fEst"),fec:v("fFec")};VIEW.f=f;
-  const r=DATA.acuerdos.filter(a=>(!f.dep||norm(a.deporte)===norm(f.dep))&&(!f.cat||norm(a.categoria)===norm(f.cat))&&(!f.dis||norm(a.distrito)===norm(f.dis))&&(!f.gru||String(a.grupo).includes(f.gru))&&(!f.est||a.estado===f.est)&&(!f.fec||a.fecha===f.fec)).sort((x,y)=>mt(x)-mt(y));
+`:""}</div></div><div id="fRes"></div>`}
+function filtrar(){const v=id=>$(id)?.value||"";const f={q:v("fQ"),est:v("fEst"),fec:v("fFec")};VIEW.f=f;const q=norm(f.q);
+  const r=DATA.acuerdos.filter(a=>(!q||norm(a.local+" "+a.visitante+" "+a.lugar+" "+a.codigo).includes(q))&&(!f.est||a.estado===f.est)&&(!f.fec||a.fecha===f.fec)).sort((x,y)=>mt(x)-mt(y));
   $("fRes").innerHTML=r.length?r.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Sin acuerdos. Si tu partido no aparece, se juega.</p></div>`}
 
 /* ===== IMD y gestión ===== */
@@ -761,18 +759,18 @@ function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DAT
   <div class="kpi"><b>${n("propuesto")}</b><span>Pendientes del rival</span></div><div class="kpi"><b>${n("aceptado")}</b><span>Falta árbitro</span></div>
   <div class="kpi"><b>${cerr.length}</b><span>Suspendidos por acuerdo</span></div><div class="kpi"><b>${n("rechazado")+n("retirado")}</b><span>Se juegan</span></div>
   <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse</span></div><div class="kpi"><b>${cerr.length}</b><span>Árbitros sin desplazarse</span></div></div>
-  <div class="row" style="margin-bottom:10px"><button class="s" onclick="exportCSV()">Exportar CSV (Excel)</button></div>`+filtros(true)}
+  ${r==="imd"?`<div class="row" style="margin-bottom:10px"><button class="s" onclick="exportCSV()">Exportar CSV (Excel)</button></div>`:""}`+filtros(true)}
   if(tab==="coords"){afterFns.push(cargarCoords);body=`<div id="coordList"><div class="card"><p class="note">Cargando…</p></div></div>`}
   if(tab==="accesos"){afterFns.push(cargarAccesos);body=`<div id="accList"><div class="card"><p class="note">Cargando…</p></div></div>`}
   const tabs="";
   return tabs+body}
-async function cargarCoords(){try{const j=await api("gestorCoordinadores");const L=j.coordinadores;const pend=L.filter(u=>u.estado==="pendiente"),eqP=L.filter(u=>u.estado==="activo"&&u.equipos.some(e=>e.estado==="pendiente")),resto=L.filter(u=>u.estado!=="pendiente"&&!eqP.includes(u));
+async function cargarCoords(){try{const j=await api("gestorCoordinadores");const L=j.coordinadores;const pend=L.filter(u=>u.estado==="pendiente"),eqP=L.filter(u=>u.estado==="activo"&&u.equipos.some(e=>e.estado==="pendiente")),resto=L.filter(u=>u.estado!=="pendiente");
   const card=u=>`<div class="card"><div class="sb"><b style="color:var(--navy)">${esc(u.nombre)}</b><span class="chip ${u.estado==="activo"?"st-cerrado":u.estado==="pendiente"?"st-propuesto":"st-rechazado"}">${esc(u.estado)}</span></div>
-   <div class="note">${esc(u.entidad)} · DNI ${esc(u.dni)}<br>${esc(u.email)} · ${esc(u.tel)}</div>
-   <div style="margin-top:6px">${u.equipos.map(e=>`<div class="dir" style="padding:6px 0"><div class="sb"><span class="note"><b style="color:var(--ink)">${esc(e.nombre)}</b><br>${esc(e.deporte)} · ${esc(catTxt(e))} · ${esc(e.distrito||"")} · ${esc(e.grupo||"")}</span>${eqEstado(e)}</div>
+   <div class="note">DNI ${esc(u.dni)} · ${esc(u.tel)}<br>${esc(u.email)}</div>
+   <div style="margin-top:6px;display:none">${u.equipos.map(e=>`<div class="dir" style="padding:6px 0"><div class="sb"><span class="note"><b style="color:var(--ink)">${esc(e.nombre)}</b><br>${esc(e.deporte)} · ${esc(catTxt(e))} · ${esc(e.distrito||"")} · ${esc(e.grupo||"")}</span>${eqEstado(e)}</div>
    ${u.estado==="activo"&&e.estado==="pendiente"?`<div class="row" style="margin-top:6px"><button class="p s" onclick="validaEq('${esc(u.id)}','${esc(e.nombre)}','activo',this)">Validar</button><button class="d s" onclick="validaEq('${esc(u.id)}','${esc(e.nombre)}','rechazado',this)">No validar</button></div>`:""}</div>`).join("")}</div>
    <div class="row" style="margin-top:8px">${u.estado!=="activo"?`<button class="p s" onclick="estadoU('${esc(u.id)}','activo',this)">Activar</button>`:""}${u.estado==="pendiente"?`<button class="d s" onclick="estadoU('${esc(u.id)}','denegado',this)">Denegar</button>`:""}${u.estado==="activo"?`<button class="s" onclick="estadoU('${esc(u.id)}','baja',this)">Dar de baja</button>`:""}<button class="s d" onclick="eliminarU('${esc(u.id)}','${esc(u.nombre)}',this)">Eliminar</button></div></div>`;
-  $("coordList").innerHTML=`<h3 class="note">SOLICITUDES DE ACCESO (${pend.length})</h3>`+(pend.map(card).join("")||`<div class="card"><p class="note" style="margin:0">Ninguna solicitud pendiente.</p></div>`)+(eqP.length?`<h3 class="note">EQUIPOS NUEVOS POR VALIDAR (${eqP.length})</h3>`+eqP.map(card).join(""):"")+`<h3 class="note">RESTO (${resto.length})</h3>`+resto.map(card).join("")}catch(e){$("coordList").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+  $("coordList").innerHTML=`<h3 class="note">SOLICITUDES DE ACCESO (${pend.length})</h3>`+(pend.map(card).join("")||`<div class="card"><p class="note" style="margin:0">Ninguna solicitud pendiente.</p></div>`)+`<h3 class="note">DADOS DE ALTA (${resto.length})</h3>`+resto.map(card).join("")}catch(e){$("coordList").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 async function validaEq(id,nombre,estado,b){try{await api("gestorEquipo",{id,nombre,estado},b);toast(estado==="activo"?"Equipo validado":"Equipo no validado");cargarCoords()}catch(x){toast(x.message)}}
 async function eliminarU(id,nombre,b,forzar){
   if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Pulsa otra vez para eliminar";setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="Eliminar"}},4000);return}

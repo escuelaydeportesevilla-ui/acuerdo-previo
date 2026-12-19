@@ -295,7 +295,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.9";
+const APP_VERSION = "9.0";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -306,7 +306,7 @@ const CATEGORIAS=["Prebenjamín","Benjamín","Alevín","Infantil","Cadete","Juve
 const GENEROS=["Mixto","Masculino","Femenino"];
 const MOTIVOS={meteo:"Aviso o amenaza meteorológica (AEMET)",lluvia:"Lluvia que impide jugar",terreno:"Instalación / pista no apta",cierre:"Instalación cerrada o no disponible",urgencia:"Urgencia sobrevenida grave",otra:"Otra causa sobrevenida"};
 const MOT_CORTO={meteo:"Aviso AEMET",lluvia:"Lluvia",terreno:"Pista no apta",cierre:"Instalación cerrada",urgencia:"Urgencia",otra:"Otra causa"};
-const ESTADOS={propuesto:"Pendiente del rival",aceptado:"Acordado · falta árbitro",cerrado:"Suspendido · nadie se desplaza",rechazado:"Rechazado · se juega",retirado:"Retirado · se juega"};
+const ESTADOS={propuesto:"Pendiente del rival",aceptado:"Acordado · falta árbitro",cerrado:"Suspendido · nadie se desplaza",rechazado:"Rechazada · se juega",retirado:"Anulada · se juega"};
 
 let SES=null;try{SES=JSON.parse(localStorage.getItem("ap_ses")||"null")}catch(e){}
 let DATA={acuerdos:[],config:{antelacion:3}};let DIR=null;
@@ -677,7 +677,7 @@ async function openDetail(id){const a=DATA.acuerdos.find(x=>x.id===id);if(!a)ret
   if(r==="coord"&&a.estado==="propuesto"&&!a.soyProponente)acc=`${a.soyCandidato&&a.nCandidatos>1?`<div class="warn" style="margin-top:0">Se ha enviado a ${a.nCandidatos} posibles coordinadores de ${esc(a.propone==="local"?a.visitante:a.local)}. Si no eres tú, pulsa <b>«No soy el coordinador»</b>.</div><button class="full" style="margin-bottom:10px" onclick="noSoy('${esc(a.id)}',this)">No soy el coordinador</button>`:""}<label class="chk decl" style="margin-top:0"><input type="checkbox" id="rsDecl"><span>Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${esc(a.propone==="local"?a.visitante:a.local)}, inscrito en los JJDDMM.</span></label>
    <div class="bigbtns" style="margin-bottom:10px"><button class="ok2" onclick="responder('${esc(a.id)}',true,this)">Aceptar</button><button class="d" onclick="responder('${esc(a.id)}',false,this)">Rechazar</button></div>
    <textarea id="rsTxt" aria-label="Comentario" style="min-height:48px" placeholder="Comentario (obligatorio si rechazas)"></textarea><input id="rsJug" type="hidden" value="10"><div id="rsErr"></div>`;
-  if(r==="coord"&&a.estado==="propuesto"&&a.soyProponente)acc=`<div class="row" style="margin-bottom:10px"><button class="s d" onclick="retirar('${esc(a.id)}')">Retirar propuesta</button></div>`;
+  if(r==="coord"&&a.estado==="propuesto"&&a.soyProponente)acc=`<div class="row" style="margin-bottom:10px"><button class="s d" onclick="retirar('${esc(a.id)}')">Anular propuesta</button></div>`;
   if(r==="arb"&&a.estado==="aceptado")acc=`<div class="card" style="background:var(--grnS);border-color:#BEE3CD">
    <input id="arNom" aria-label="Nombre y apellidos" placeholder="Nombre y apellidos" value="${esc(SES.perfil.nombre||"")}" ${SES.perfil.nombre?"readonly":""}>
    <p class="note" style="margin:6px 0 10px">DNI ${esc(SES.perfil.dni)} · árbitro designado</p><input id="arObs" type="hidden">
@@ -710,8 +710,8 @@ async function responder(id,ok,b){const txt=$("rsTxt").value.trim();
   if(!ok&&txt.length<5)return fail("rsErr",new Error("Indica el motivo del rechazo."));
   try{await api("responder",{id,aceptar:ok,declaracion:ok?true:false,texto:txt,jugadores:$("rsJug").value},b);closeModal();toast(ok?"Aceptado. Los árbitros ya lo ven.":"Rechazado. El partido se juega.")}catch(e){fail("rsErr",e)}}
 async function noSoy(id,b){if(!confirmar(b,"Pulsa para confirmar"))return;try{await api("noSoyYo",{id},b);closeModal();toast("Hecho. Ya no te aparecerá.")}catch(e){toast(e.message)}}
-function retirar(id){$("modalBox").insertAdjacentHTML("afterbegin",`<div class="warn">¿Retirar la propuesta? El partido se jugará. <button class="s d" id="cfRok">Sí, retirar</button></div>`);
-  $("cfRok").onclick=async()=>{try{await api("retirar",{id},$("cfRok"));closeModal();toast("Propuesta retirada")}catch(e){toast(e.message)}}}
+function retirar(id){$("modalBox").insertAdjacentHTML("afterbegin",`<div class="warn">¿Anular la propuesta? El partido se jugará. <button class="s d" id="cfRok">Sí, anular</button></div>`);
+  $("cfRok").onclick=async()=>{try{await api("retirar",{id},$("cfRok"));closeModal();toast("Propuesta anulada")}catch(e){toast(e.message)}}}
 async function firmar(id,b){const n=$("arNom").value.trim();
   if(n.length<5)return fail("arErr",new Error("Nombre y apellidos completos."));
   if(!confirmar(b,"Pulsa para confirmar"))return;

@@ -1,6 +1,6 @@
 // Acuerdo Previo JJDDMM · service worker
 // Solo guarda la interfaz. Los datos siempre se piden al servidor.
-const CACHE = 'acuerdo-previo-v30';
+const CACHE = 'acuerdo-previo-v31';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/logo-ed.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

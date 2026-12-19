@@ -294,7 +294,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.7";
+const APP_VERSION = "8.8";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -389,7 +389,7 @@ function pintaNav(){let n=$("bnav");const r=SES?.perfil?.rol;document.body.class
   n.innerHTML=`<div class="in">${h}</div>`}
 function menuMas(){const r=SES.perfil.rol;const it=(ic,t,act)=>`<button class="mi" onclick="${act}">${ICO[ic]}${t}</button>`;
   $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')"):""}
-  ${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
+  ${r==="gestor"?it("trash","Borrar datos de la app","closeModal(1);go('gestor','reset')"):""}${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
   <button class="full" style="margin-top:12px" onclick="closeModal(1)">Cerrar</button>`;$("modal").classList.remove("hide")}
 
 /* ===== Contraseñas visibles ===== */
@@ -399,7 +399,7 @@ function pw(id,ac,extra=""){return`<div class="pw"><input id="${id}" type="passw
 function verPw(id,b){const i=$(id);const v=i.type==="password";i.type=v?"text":"password";i.classList.toggle("nm",true);b.innerHTML=v?EYE_OFF:EYE;b.setAttribute("aria-label",v?"Ocultar contraseña":"Mostrar contraseña");i.focus()}
 
 /* ===== Portada y acceso ===== */
-const ICO={
+const ICO={trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg>',
  inbox:'<svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>',
  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -733,6 +733,14 @@ function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DAT
   <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse</span></div><div class="kpi"><b>${cerr.length}</b><span>Árbitros sin desplazarse</span></div></div>
   ${r==="imd"?`<div class="row" style="margin-bottom:10px"><button class="s" onclick="exportCSV()">Exportar CSV (Excel)</button></div>`:""}`+filtros(true)}
   if(tab==="coords"){afterFns.push(cargarCoords);body=`<div id="coordList"><div class="card"><p class="note">Cargando…</p></div></div>`}
+  if(tab==="reset")body=`<div class="card"><h2>Borrar datos de la app</h2>
+<div class="err" style="margin-top:0">No se puede deshacer. Antes, si quieres conservarlo, descarga una copia de la hoja de cálculo.</div>
+<label class="chk"><input type="radio" name="rsAl" value="acuerdos" checked><span><b>Solo acuerdos</b>: acuerdos, historial, accesos de árbitros y fotos. Los coordinadores siguen dados de alta.</span></label>
+<label class="chk"><input type="radio" name="rsAl" value="todo"><span><b>Todo</b>: lo anterior y además todos los coordinadores. La app queda como nueva.</span></label>
+<p class="note">La configuración y las claves generales no se tocan.</p>
+<label for="rsPass">Clave de gestión</label>${pw("rsPass","current-password")}
+<label for="rsConf">Escribe BORRAR para confirmar</label><input id="rsConf" autocomplete="off" autocapitalize="characters">
+<div id="rsErr"></div><button class="d full" style="margin-top:12px;min-height:52px" onclick="resetApp(this)">Borrar definitivamente</button></div>`;
   if(tab==="accesos"){afterFns.push(cargarAccesos);body=`<div id="accList"><div class="card"><p class="note">Cargando…</p></div></div>`}
   const tabs="";
   return tabs+body}
@@ -749,6 +757,10 @@ async function eliminarU(id,nombre,b,forzar){
   try{await api("gestorEliminar",{id,forzar:!!b.dataset.forzar},b);toast(nombre+" eliminado. Le hemos enviado un correo para que vuelva a darse de alta.");cargarCoords()}
   catch(x){if(/acuerdo/.test(x.message)&&!b.dataset.forzar){b.dataset.forzar="1";b.textContent="Eliminar con sus acuerdos";toast(x.message)}else toast(x.message)}}
 async function estadoU(id,e,b){try{await api("gestorEstado",{id,estado:e},b);toast("Actualizado");cargarCoords()}catch(x){toast(x.message)}}
+async function resetApp(b){const al=(document.querySelector('input[name=rsAl]:checked')||{}).value||"acuerdos";
+  if($("rsConf").value.trim().toUpperCase()!=="BORRAR")return fail("rsErr",new Error("Escribe BORRAR para confirmar."));
+  try{const j=await api("gestorReset",{alcance:al,pass:$("rsPass").value,confirmar:$("rsConf").value},b);const x=j.borrado;
+    toast(`Borrado: ${x.Acuerdos||0} acuerdos${al==="todo"?`, ${x.Coordinadores||0} coordinadores`:""} y ${x.fotos||0} fotos`);await cargar();go("gestor","panel")}catch(e){fail("rsErr",e)}}
 async function cargarAccesos(){try{const j=await api("gestorAccesosArb");$("accList").innerHTML=`<div class="card"><h2>Accesos de árbitros</h2>${j.accesos.map(x=>`<div class="dir"><b>${esc(x.dni)}</b> ${esc(x.nombre)}<div class="note">${esc(fdt(x.fecha))} · ${esc(x.resultado)}</div></div>`).join("")||'<p class="note">Sin accesos.</p>'}</div>`}catch(e){$("accList").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 function exportCSV(){const cols=["codigo","estado","competicion","deporte","categoria","genero","distrito","grupo","jornada","fecha","hora","local","visitante","lugar","propone","motivoTxt","aviso_aemet","justificacion","propuesta","nueva_fecha","nueva_hora","nuevo_lugar","jug_local","jug_visitante","arbitro_nombre","arbitro_dni","arbitro_firma","creado"];
   const csv="\ufeff"+[cols.join(";"),...DATA.acuerdos.map(a=>cols.map(c=>`"${String(c==="estado"?ESTADOS[a.estado]||a.estado:a[c]??"").replace(/"/g,'""')}"`).join(";"))].join("\n");

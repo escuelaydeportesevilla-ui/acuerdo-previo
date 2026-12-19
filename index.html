@@ -258,6 +258,14 @@ input[type=date],input[type=time]{padding:10px 8px;font-size:15px}
 .pcard details{margin-top:8px;padding:6px 10px;background:#fff}
 .seg2 button{font-size:13px;line-height:1.2;padding:8px 6px;overflow-wrap:anywhere;min-height:52px}
 .chk.decl{background:var(--bluS);border:1px solid #C9D8F0;border-radius:10px;padding:10px 12px;margin-top:4px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchips button{min-height:38px;padding:6px 12px;border-radius:20px;font-size:13.5px;font-weight:700;border:1.5px solid #D6D2C6;background:#fff;color:var(--ink)}
+.mchips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cand{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fff}
+.cand.on{border-color:var(--navy);background:var(--bluS)}
+.cand input{width:22px;height:22px;flex:none;min-height:0}
+.cand .q{flex:1;min-width:0}.cand b{display:block;color:var(--navy);font-size:14px}.cand span{display:block;color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
+.cand .tag{display:inline-block;font-size:11px;font-weight:800;color:var(--grn);background:var(--grnS);border-radius:8px;padding:1px 6px;margin-left:4px}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
@@ -286,7 +294,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.1";
+const APP_VERSION = "8.2";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -380,7 +388,7 @@ function pintaNav(){let n=$("bnav");const r=SES?.perfil?.rol;document.body.class
   else h=navBtn("list","Acuerdos","imd","panel")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`;
   n.innerHTML=`<div class="in">${h}</div>`}
 function menuMas(){const r=SES.perfil.rol;const it=(ic,t,act)=>`<button class="mi" onclick="${act}">${ICO[ic]}${t}</button>`;
-  $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')")+it("team","Mis equipos","closeModal(1);go('coord','equipos')"):""}
+  $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')")+it("team","Mi perfil deportivo","closeModal(1);go('coord','equipos')"):""}
   ${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
   <button class="full" style="margin-top:12px" onclick="closeModal(1)">Cerrar</button>`;$("modal").classList.remove("hide")}
 
@@ -493,6 +501,10 @@ async function cambiarPass(b){const p1=$("rcP1").value,p2=$("rcP2").value;
   if(p1.length<8)return fail("rcErr",new Error("La contraseña debe tener 8 caracteres o más."));if(p1!==p2)return fail("rcErr",new Error("Las contraseñas no coinciden."));
   try{const j=await api("restablecer",{email:$("rcMail").value.trim(),codigo:$("rcCod").value.trim(),pass:p1},b);toast(j.mensaje);go("login","coord")}catch(e){fail("rcErr",e)}}
 
+/* ===== Selección múltiple (disciplinas / categorías) ===== */
+function mchips(id,arr,sel){sel=(sel||[]).map(norm);return`<div class="mchips" id="${id}">${arr.map(x=>`<button type="button" class="${sel.includes(norm(x))?"on":""}" data-v="${esc(x)}" onclick="this.classList.toggle('on')">${esc(x)}</button>`).join("")}</div>`}
+function leeChips(id){return[...document.querySelectorAll("#"+id+" button.on")].map(b=>b.dataset.v)}
+
 /* ===== Equipos (registro y edición) ===== */
 const eqOk=e=>!e.estado||e.estado==="activo";
 function eqEstado(e){return e.estado==="pendiente"?`<span class="chip st-propuesto">Pendiente de validar</span>`:e.estado==="rechazado"?`<span class="chip st-rechazado">No validado</span>`:e.nombre?`<span class="chip st-cerrado">Validado</span>`:""}
@@ -508,7 +520,9 @@ function vRegistro(){return`<div class="card"><h2>Solicitar acceso</h2>
 <div class="warn" style="margin-top:0">Usa el <b>mismo DNI, móvil y email</b> con los que figuras como coordinador/a en la inscripción del IMD. El IMD los cotejará.</div>
 <label for="rgNom">Nombre y apellidos *</label><input id="rgNom" autocomplete="name">
 <div class="g2 st"><div><label for="rgDni">DNI/NIE *</label><input id="rgDni" autocapitalize="characters"></div><div><label for="rgTel">Móvil (WhatsApp) *</label><input id="rgTel" type="tel" autocomplete="tel"></div></div>
-<label for="rgEnt">Club / entidad / colegio *</label><input id="rgEnt">
+<label for="rgEnt">Club con el que competís * <span class="note">(ej. LABRADORES, MARISTAS, ATLAS)</span></label><input id="rgEnt">
+<label>Disciplinas que coordinas</label>${mchips("rgDep",DEPORTES)}
+<label>Categorías</label>${mchips("rgCat",CATEGORIAS)}
 <label for="rgMail">Correo electrónico *</label><input id="rgMail" type="email" autocomplete="email">
 <details><summary>Mis equipos (opcional)</summary><p class="note">Ayudan a que los demás te encuentren. Puedes añadirlos después.</p><div id="rgEq"></div>
 <button class="s" type="button" onclick="$('rgEq').insertAdjacentHTML('beforeend',eqBox())">+ Añadir equipo</button></details>
@@ -522,7 +536,7 @@ async function registrar(b){const g=id=>$(id).value.trim();const e=[];const equi
   if(g("rgP1").length<8)e.push("Contraseña de 8 caracteres o más.");if(g("rgP1")!==g("rgP2"))e.push("Las contraseñas no coinciden.");
   if(!$("rgRgpd").checked)e.push("Marca la casilla de aceptación.");
   if(e.length)return fail("rgErr",new Error(e.join(" ")));
-  try{await api("solicitarAcceso",{datos:{nombre:g("rgNom"),dni:g("rgDni"),entidad:g("rgEnt"),email:g("rgMail"),tel:g("rgTel"),equipos,pass:g("rgP1")}},b);
+  try{await api("solicitarAcceso",{datos:{nombre:g("rgNom"),dni:g("rgDni"),entidad:g("rgEnt"),email:g("rgMail"),tel:g("rgTel"),equipos,deportes:leeChips("rgDep"),categorias:leeChips("rgCat"),pass:g("rgP1")}},b);
     $("app").innerHTML=`<div class="card"><div class="ok">Solicitud enviada. Te avisaremos por correo cuando la cuenta esté activa.</div><button onclick="go('home')">Volver</button></div>`}catch(x){fail("rgErr",x)}}
 
 /* ===== Coordinador ===== */
@@ -534,18 +548,21 @@ function vCoord(){const tab=VIEW.tab||"inicio";const A=DATA.acuerdos;
   if(tab==="inicio")return`<div class="hi"><b>Hola, ${esc(String(SES.perfil.nombre).split(" ")[0])}</b><span>${esc(SES.perfil.entidad||"")}</span></div>
   <div class="acts">${act("plus","Proponer suspensión","go('coord','nuevo')","","big")}
   ${act("inbox","Por responder","go('coord','pend')",pend.length,pend.length?"hot":"")}${act("list","Mis acuerdos","go('coord','mios')",mios.length)}
-  ${act("coord","Contactos","go('coord','dir')")}${act("team","Mis equipos","go('coord','equipos')")}</div>
+  ${act("coord","Contactos","go('coord','dir')")}${act("team","Mi perfil","go('coord','equipos')")}</div>
   ${prox.length?`<h3 class="note" style="margin:4px 0 8px">EN CURSO</h3>`+prox.map(item).join(""):""}`;
   if(tab==="pend")return pend.length?pend.map(item).join(""):`<div class="card" style="text-align:center"><p class="note">Nada por responder.</p><button class="p" onclick="go('coord','nuevo')">Proponer suspensión</button></div>`;
   if(tab==="mios")return mios.length?mios.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Aún no hay acuerdos.</p></div>`;
   if(tab==="nuevo")return vNuevo();
   if(tab==="dir")return vDir();
   if(tab==="codigo")return`<div class="card"><h2>Tengo un código</h2><input id="cdIn" placeholder="JDM-XXXXX" aria-label="Código" autocapitalize="characters"><div id="cdErr"></div><button class="p full" style="margin-top:10px" onclick="vincular(this)">Buscar</button></div>`;
-  if(tab==="equipos")return`<div class="card"><h2>Mis equipos</h2><div id="meEq">${(SES.perfil.equipos||[]).map(eqBox).join("")}</div>
+  if(tab==="equipos")return`<div class="card"><h2>Mi perfil deportivo</h2><p class="note" style="margin-top:0">Sirve para que los demás coordinadores te encuentren.</p>
+   <label for="meEnt">Club con el que competís</label><input id="meEnt" value="${esc(SES.perfil.entidad||"")}">
+   <label>Disciplinas</label>${mchips("meDep",DEPORTES,SES.perfil.deportes)}<label>Categorías</label>${mchips("meCat",CATEGORIAS,SES.perfil.categorias)}
+   <h3>Equipos (opcional)</h3><div id="meEq">${(SES.perfil.equipos||[]).map(eqBox).join("")}</div>
    <button class="s" type="button" onclick="$('meEq').insertAdjacentHTML('beforeend',eqBox())">+ Añadir equipo</button><p class="note">Opcional: sirven para que otros coordinadores te encuentren.</p><div id="meErr"></div><button class="p full" onclick="guardarEquipos(this)">Guardar</button></div>`;
   return""}
 async function guardarEquipos(b){const eq=leerEquipos();
-  try{const j=await api("misEquipos",{equipos:eq},b);setSes(Object.assign(SES,{perfil:j.perfil}));DIR=null;toast(j.pendientes?"Guardado. "+j.pendientes+" equipo(s) pendiente(s) de validar.":"Equipos guardados");go("coord","equipos")}catch(e){fail("meErr",e)}}
+  try{const j=await api("misEquipos",{equipos:eq,deportes:leeChips("meDep"),categorias:leeChips("meCat"),entidad:$("meEnt").value.trim()},b);setSes(Object.assign(SES,{perfil:j.perfil}));DIR=null;toast("Perfil guardado");go("coord","equipos")}catch(e){fail("meErr",e)}}
 async function vincular(b){try{const j=await api("vincularCodigo",{codigo:$("cdIn").value},b);await cargar();openDetail(j.id)}catch(e){fail("cdErr",e)}}
 
 function vDir(){afterFns.push(filtraDir);return`<div class="card"><h2>Contactos</h2><input id="dQ" oninput="filtraDir()" aria-label="Buscar" placeholder="Buscar equipo, club o persona"><div id="dRes"></div></div>`}
@@ -555,15 +572,16 @@ function filtraDir(){const q=norm($("dQ").value);const L=(DIR||[]).filter(u=>!u.
    <div class="row" style="margin-top:6px"><a href="tel:${esc(u.tel)}"><button class="s" type="button">Llamar</button></a>${telWa(u.tel)?waBtn(u.tel,"Hola, soy "+SES.perfil.nombre+" ("+((SES.perfil.equipos||[])[0]?.nombre||"")+"). ","WhatsApp"):""}</div></div>`).join("")||`<p class="note">Sin resultados.</p>`}
 
 /* --- Nueva propuesta: línea del calendario + coordinador rival + declaración --- */
-let ROL="",MOT="",AEM="",RIVC=null,FILA=null;
-function vNuevo(){ROL="";MOT="";AEM="";RIVC=null;FILA=null;
+let ROL="",MOT="",AEM="",RIVS=[],FILA=null;
+function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;
   return`<div class="card"><h2 style="margin:0 0 4px">Proponer suspensión</h2>
 <div class="paso"><span class="n">1</span><b>Pega la línea de tu partido</b></div>
 <p class="note" style="margin:0 0 6px">Cópiala de la Consulta de Calendarios del IMD (fecha, hora, equipos y lugar).</p>
 <textarea id="nvPaste" style="min-height:70px" aria-label="Línea del calendario" placeholder="19/12/2026 17:30 FUTSAL RC LABRADORES ALEVIN B GIRALDA SUR FUTSAL 0-0 CLUB REAL CIRCULO…" oninput="clearTimeout(window._pt);window._pt=setTimeout(leerFila,350)"></textarea>
 <div id="nvPartido"></div>
 <div id="paso2" class="hide"><div class="paso"><span class="n">2</span><b>Coordinador del equipo rival</b></div>
-<p class="note" style="margin:0 0 6px">Su nombre y teléfono figuran en «Datos de los equipos» del calendario del IMD.</p><div class="ac"><input id="nvCoQ" class="nm" autocomplete="off" placeholder="Apellidos, nombre, club, equipo o teléfono" oninput="RIVC=null;pintaCo();buscaCo()" onfocus="buscaCo()" onblur="setTimeout(()=>$('nvCoRes')&&$('nvCoRes').classList.add('hide'),200)"><div id="nvCoRes" class="acres hide"></div></div><div id="nvCoSel"></div></div>
+<p class="note" style="margin:0 0 6px">Su nombre y teléfono figuran en «Datos de los equipos» del calendario del IMD.</p><div id="nvSug"></div>
+<div class="ac" style="margin-top:8px"><input id="nvCoQ" class="nm" autocomplete="off" placeholder="Buscar: apellidos, club, equipo o teléfono" oninput="buscaCo()" onfocus="buscaCo()" onblur="setTimeout(()=>$('nvCoRes')&&$('nvCoRes').classList.add('hide'),200)"><div id="nvCoRes" class="acres hide"></div></div></div>
 <div id="paso3" class="hide"><div class="paso"><span class="n">3</span><b>Motivo</b></div>
 <div class="chips" id="mots">${Object.keys(MOTIVOS).map(k=>`<button type="button" class="chipb" data-m="${k}" onclick="selMot('${k}')">${ICO["m_"+k]}${MOT_CORTO[k]}</button>`).join("")}</div>
 <div id="nvAemetBox" class="hide"><label>Nivel de aviso</label><div class="chips c4" id="aems">${[["","Sin aviso",""],["Amarillo","Amarillo","am"],["Naranja","Naranja","na"],["Rojo","Rojo","ro"]].map(([v,t,c])=>`<button type="button" class="chipb ${c}" data-a="${v}" onclick="selAem('${v}')">${t}</button>`).join("")}</div></div>
@@ -610,37 +628,45 @@ function pintaPartido(){const f=FILA;const okk=f.fecha&&f.hora&&f.local&&f.visit
    ${okk?`<label style="margin-top:12px">¿Cuál es tu equipo?</label><div class="seg seg2"><button type="button" class="${ROL==="local"?"on":""}" onclick="ROL='local';pintaPartido()">${esc(f.local)}</button><button type="button" class="${ROL==="visitante"?"on":""}" onclick="ROL='visitante';pintaPartido()">${esc(f.visitante)}</button></div>`:""}`;
   const listo=okk&&ROL;["paso2","paso3"].forEach(i=>$(i).classList.toggle("hide",!listo));
   if(listo){const mio=ROL==="local"?f.local:f.visitante;$("nvDeclTxt").textContent=`Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${mio}, inscrito en los JJDDMM, y que la causa es sobrevenida y real.`;
-    if(!RIVC){const rv=norm(ROL==="local"?f.visitante:f.local);const c=(DIR||[]).find(u=>!u.yo&&u.equipos.some(e=>norm(e.nombre)===rv));if(c){RIVC=c;$("nvCoQ").value=c.nombre;pintaCo(true)}}}}
-function buscaCo(){const q=norm($("nvCoQ").value);const box=$("nvCoRes");const rv=FILA?norm(ROL==="local"?FILA.visitante:FILA.local):"";
-  const toks=String($("nvCoQ").value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
-  const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return true;const hay=norm(u.nombre+" "+u.entidad+" "+u.equipos.map(e=>e.nombre).join(" "))+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))})
-    .sort((a,b)=>(b.equipos.some(e=>norm(e.nombre)===rv)-a.equipos.some(e=>norm(e.nombre)===rv))||a.nombre.localeCompare(b.nombre)).slice(0,8);
-  box.innerHTML=L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="selCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.entidad)} · ${esc(u.tel)}${u.equipos.length?" · "+esc(u.equipos.map(e=>e.nombre).join(", ")):""}</span></button>`).join("")
+    sugerirCo()}}
+const STOP=new Set(["club","colegio","futsal","futbol","sala","sevilla","escuela","deportivo","deportiva","asociacion","union","real","alevin","infantil","benjamin","prebenjamin","cadete","juvenil","senior","mixto","femenino","masculino","sscc","triana"]);
+function claves(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w))}
+function sugerirCo(){const rvN=ROL==="local"?FILA.visitante:FILA.local;const rv=norm(rvN);const rk=claves(rvN);
+  const L=(DIR||[]).filter(u=>!u.yo).map(u=>{let p=0,why="";if(u.equipos.some(e=>norm(e.nombre)===rv)){p=100;why="Ya coordinó este equipo"}
+    else{const ck=claves(u.entidad+" "+u.equipos.map(e=>e.nombre).join(" "));if(ck.some(k=>rk.includes(k))){p=50;why="Club coincide"}}
+    return{u,p,why}}).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,4);
+  if(!RIVS.length){const ex=L.filter(x=>x.p===100);if(ex.length)RIVS=ex.map(x=>x.u).slice(0,3)}
+  window._SUG=L;pintaCo()}
+function buscaCo(){const box=$("nvCoRes");const toks=String($("nvCoQ").value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
+  const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return false;const hay=norm(u.nombre+" "+u.entidad+" "+u.equipos.map(e=>e.nombre).join(" ")+" "+(u.deportes||[]).join(" ")+" "+(u.categorias||[]).join(" "))+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))}).slice(0,8);
+  box.innerHTML=(toks.length?L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="addCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.entidad)} · ${esc(u.tel)}${(u.categorias||[]).length?" · "+esc(u.categorias.join(", ")):""}</span></button>`).join(""):"")
     +`<button type="button" class="otro" onmousedown="event.preventDefault()" onclick="invitar()"><b>¿No aparece? Invítale a darse de alta</b><span>Le envías el enlace por WhatsApp</span></button>`;
   box.classList.remove("hide")}
-function selCo(id){RIVC=(DIR||[]).find(u=>u.id===id);$("nvCoQ").value=RIVC.nombre;$("nvCoRes").classList.add("hide");pintaCo(true)}
-function pintaCo(){const c=$("nvCoSel");if(!c)return;if(!RIVC){c.innerHTML="";return}const r=RIVC;
-  c.innerHTML=`<div class="rcard"><div class="q"><b>${esc(r.nombre)}</b><span>${esc(r.entidad)}${r.equipos.length?" · "+esc(r.equipos.map(e=>e.nombre).join(", ")):""}</span></div><button type="button" class="x" aria-label="Quitar" onclick="RIVC=null;$('nvCoQ').value='';pintaCo();$('nvCoQ').focus()">×</button>
-  <div class="acc2">${telWa(r.tel)?waBtn(r.tel,"Hola "+String(r.nombre).split(" ")[0]+", soy "+SES.perfil.nombre+". ","WhatsApp"):""}<a href="tel:${esc(r.tel)}"><button class="s" type="button">Llamar</button></a></div></div>`}
+function addCo(id){const u=(DIR||[]).find(x=>x.id===id);if(u&&!RIVS.some(x=>x.id===id)){if(RIVS.length>=3)return toast("Máximo 3 destinatarios");RIVS.push(u)}$("nvCoQ").value="";$("nvCoRes").classList.add("hide");pintaCo()}
+function togCo(id){const i=RIVS.findIndex(x=>x.id===id);if(i>=0)RIVS.splice(i,1);else addCo(id);pintaCo()}
+function pintaCo(){const c=$("nvSug");if(!c)return;const sug=(window._SUG||[]).map(x=>x.u);const all=[...sug,...RIVS.filter(r=>!sug.some(u=>u.id===r.id))];
+  const why=id=>((window._SUG||[]).find(x=>x.u.id===id)||{}).why||"Añadido por ti";
+  c.innerHTML=(all.length?`<p class="note" style="margin:0">${sug.length?"Posibles coordinadores. ":""}Marca uno o varios (máx. 3): responderá el verdadero.</p>`:`<p class="note" style="margin:0">No hay sugerencias: búscalo abajo por apellidos o teléfono (figuran en «Datos de los equipos» del calendario).</p>`)
+   +all.map(u=>{const on=RIVS.some(r=>r.id===u.id);return`<label class="cand ${on?"on":""}"><input type="checkbox" ${on?"checked":""} onchange="togCo('${esc(u.id)}')"><span class="q"><b>${esc(u.nombre)}<span class="tag">${esc(why(u.id))}</span></b><span>${esc(u.entidad)} · ${esc(u.tel)}${(u.categorias||[]).length?" · "+esc(u.categorias.join(", ")):""}</span></span></label>`}).join("")}
 function invitar(){const rv=FILA?(ROL==="local"?FILA.visitante:FILA.local):"tu equipo";const url=location.origin+location.pathname;
   const t=`Hola. Soy ${SES.perfil.nombre}. Quiero proponerte suspender nuestro partido${FILA?" del "+fd(FILA.fecha,FILA.hora):""} (${rv}). Date de alta en Acuerdo Previo, es un minuto: ${url}`;
   location.href=waUrl("",t)}
 async function crear(b){const f=FILA;const er=[];
   if(!f||!f.fecha||!f.hora||!f.local||!f.visitante)er.push("Pega la línea del partido.");if(f&&!ROL)er.push("Indica cuál es tu equipo.");
-  if(!RIVC)er.push("Elige al coordinador rival.");if(!MOT)er.push("Elige el motivo.");if(!f?.lugar)er.push("Falta el lugar (corrígelo en «Corregir datos»).");
+  if(!RIVS.length)er.push("Marca al menos un coordinador rival.");if(!MOT)er.push("Elige el motivo.");if(!f?.lugar)er.push("Falta el lugar (corrígelo en «Corregir datos»).");
   if(!$("nvDecl").checked)er.push("Marca la declaración responsable.");
   if($("nvProp")?.checked&&(!$("nvNFe").value||!$("nvNHo").value))er.push("Indica la nueva fecha y hora.");
   if(er.length)return fail("nvMsg",new Error(er.join(" ")));
   const mio=ROL==="local"?f.local:f.visitante;const e=(SES.perfil.equipos||[]).find(x=>norm(x.nombre)===norm(mio))||{};const g=id=>$(id).value.trim();
   const d={fila:f.raw,competicion:competicion(),temporada:temporada(),deporte:e.deporte||"",categoria:e.categoria||"",genero:e.genero||"",distrito:e.distrito||"",grupo:e.grupo||"",jornada:g("nvJor")||f.jornada,
-    fecha:f.fecha,hora:f.hora,local:f.local,visitante:f.visitante,lugar:f.lugar,propone:ROL,rival_id:RIVC.id,declaracion:true,
+    fecha:f.fecha,hora:f.hora,local:f.local,visitante:f.visitante,lugar:f.lugar,propone:ROL,rival_ids:RIVS.map(x=>x.id),declaracion:true,
     motivo:MOT,aviso_aemet:MOT==="meteo"?(AEM||"Sin aviso (previsión)"):"",justificacion:g("nvJus"),jugadores:g("nvJug"),propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
   try{d.foto=await readImg($("nvFoto").files[0]);const j=await api("crear",{datos:d},b);
-    const msg=`Hola ${String(RIVC.nombre).split(" ")[0]}. Soy ${SES.perfil.nombre} (${mio}). Te he enviado en Acuerdo Previo la propuesta para suspender ${f.local} – ${f.visitante} del ${fd(f.fecha,f.hora)} por: ${MOTIVOS[MOT]}. La tienes en Pendientes: ${location.origin+location.pathname}`;
+    const R0=RIVS[0];const msg=`Hola. Soy ${SES.perfil.nombre} (${mio}). Te he enviado en Acuerdo Previo la propuesta para suspender ${f.local} – ${f.visitante} del ${fd(f.fecha,f.hora)} por: ${MOTIVOS[MOT]}. La tienes en Pendientes: ${location.origin+location.pathname}`;
     const h=(new Date(f.fecha+"T"+f.hora)-Date.now())/36e5;
     $("app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px;line-height:1;color:var(--grn)">✓</div><h2 style="margin:6px 0">Propuesta enviada</h2><span class="code">${esc(j.codigo)}</span>
-    <p class="note">La tiene ${esc(RIVC.nombre)} en su app y le ha llegado un correo.${h<(DATA.config.antelacion||3)?" Queda poco: mejor llama.":" Avísale también por WhatsApp."}</p>
-    <div class="bigbtns">${waBtn(RIVC.tel,msg,"WhatsApp").replace('class="wa s"','class="wa full" style="min-height:56px"')}<a href="tel:${esc(RIVC.tel)}"><button class="full" style="min-height:56px" type="button">Llamar</button></a></div></div>`}
+    <p class="note">${RIVS.length>1?"Enviada a "+RIVS.length+" posibles coordinadores. Responderá el verdadero.":"La tiene "+esc(R0.nombre)+" en su app y le ha llegado un correo."}${h<(DATA.config.antelacion||3)?" Queda poco: mejor llama.":" Avisa también por WhatsApp."}</p>
+    ${RIVS.map(r=>`<div class="bigbtns" style="margin-top:8px">${waBtn(r.tel,msg,"WhatsApp "+String(r.nombre).split(" ")[0]).replace('class="wa s"','class="wa full" style="min-height:52px"')}<a href="tel:${esc(r.tel)}"><button class="full" style="min-height:52px" type="button">Llamar</button></a></div>`).join("")}</div>`}
   catch(x){fail("nvMsg",x)}}
 
 /* ===== Lista y detalle ===== */
@@ -651,7 +677,7 @@ function item(a){const h=hTo(a);const cls=h<0||["rechazado","retirado","cerrado"
   <div class="m">${esc(MOT_CORTO[a.motivo]||a.motivoTxt)}${a.aviso_aemet&&!/Sin aviso/i.test(a.aviso_aemet)?" "+esc(a.aviso_aemet):""} · ${esc(a.grupo||"")}</div></div>`}
 async function openDetail(id){const a=DATA.acuerdos.find(x=>x.id===id);if(!a)return;const r=SES.perfil.rol;let acc="";
   const otro=r==="coord"?(a.soyProponente?a.rival:a.proponente):null;
-  if(r==="coord"&&a.estado==="propuesto"&&!a.soyProponente)acc=`<label class="chk decl" style="margin-top:0"><input type="checkbox" id="rsDecl"><span>Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${esc(a.propone==="local"?a.visitante:a.local)}, inscrito en los JJDDMM.</span></label>
+  if(r==="coord"&&a.estado==="propuesto"&&!a.soyProponente)acc=`${a.soyCandidato&&a.nCandidatos>1?`<div class="warn" style="margin-top:0">Se ha enviado a ${a.nCandidatos} posibles coordinadores de ${esc(a.propone==="local"?a.visitante:a.local)}. Si no eres tú, pulsa <b>«No soy el coordinador»</b>.</div><button class="full" style="margin-bottom:10px" onclick="noSoy('${esc(a.id)}',this)">No soy el coordinador</button>`:""}<label class="chk decl" style="margin-top:0"><input type="checkbox" id="rsDecl"><span>Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${esc(a.propone==="local"?a.visitante:a.local)}, inscrito en los JJDDMM.</span></label>
    <div class="bigbtns" style="margin-bottom:10px"><button class="ok2" onclick="responder('${esc(a.id)}',true,this)">Aceptar</button><button class="d" onclick="responder('${esc(a.id)}',false,this)">Rechazar</button></div>
    <textarea id="rsTxt" aria-label="Comentario" style="min-height:48px" placeholder="Comentario (obligatorio si rechazas)"></textarea><input id="rsJug" type="hidden" value="10"><div id="rsErr"></div>`;
   if(r==="coord"&&a.estado==="propuesto"&&a.soyProponente)acc=`<div class="row" style="margin-bottom:10px"><button class="s d" onclick="retirar('${esc(a.id)}')">Retirar propuesta</button></div>`;
@@ -686,6 +712,7 @@ async function responder(id,ok,b){const txt=$("rsTxt").value.trim();
   if(ok&&!$("rsDecl").checked)return fail("rsErr",new Error("Marca la declaración responsable para aceptar."));
   if(!ok&&txt.length<5)return fail("rsErr",new Error("Indica el motivo del rechazo."));
   try{await api("responder",{id,aceptar:ok,declaracion:ok?true:false,texto:txt,jugadores:$("rsJug").value},b);closeModal();toast(ok?"Aceptado. Los árbitros ya lo ven.":"Rechazado. El partido se juega.")}catch(e){fail("rsErr",e)}}
+async function noSoy(id,b){if(!confirmar(b,"Pulsa para confirmar"))return;try{await api("noSoyYo",{id},b);closeModal();toast("Hecho. Ya no te aparecerá.")}catch(e){toast(e.message)}}
 function retirar(id){$("modalBox").insertAdjacentHTML("afterbegin",`<div class="warn">¿Retirar la propuesta? El partido se jugará. <button class="s d" id="cfRok">Sí, retirar</button></div>`);
   $("cfRok").onclick=async()=>{try{await api("retirar",{id},$("cfRok"));closeModal();toast("Propuesta retirada")}catch(e){toast(e.message)}}}
 async function firmar(id,b){const n=$("arNom").value.trim();

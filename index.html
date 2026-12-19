@@ -207,8 +207,8 @@ button.ok2{background:var(--grn);border-color:var(--grn);color:#fff}
 .hcard h2{margin:0;font-size:22px;line-height:1.15;font-weight:800;color:#fff;max-width:17ch;position:relative}
 .hcard p{margin:6px 0 12px;font-size:14px;color:#FFF5E1;max-width:32ch;position:relative}
 .hcard .bt{position:relative}
-.hcard .bt button{width:100%;min-height:46px;border-radius:11px;font-size:15px;background:#fff;border-color:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:8px}
-.hcard .bt svg{width:20px;height:20px;stroke:var(--ora);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hcard .bt button{width:100%;min-height:46px;border-radius:11px;font-size:15px;background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(13,42,120,.3);display:flex;align-items:center;justify-content:center;gap:8px}
+.hcard .bt svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hcard .b1{background:var(--navy);border-color:var(--navy);color:#fff}
 .hcard .b2{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.7);color:#fff}
 .lbl{font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--mut);text-transform:uppercase;margin:0 4px 6px}
@@ -218,15 +218,15 @@ button.ok2{background:var(--grn);border-color:var(--grn);color:#fff}
 .grp{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .ri{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 14px;border:0;border-radius:0;background:#fff;text-align:left;font-weight:400}
 .ri+.ri{border-top:1px solid var(--line)}
-.ri .ic2{width:40px;height:40px;border-radius:11px;background:var(--oraS);display:grid;place-items:center;flex:none}
-.ri .ic2 svg{width:22px;height:22px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ri .ic2{width:40px;height:40px;border-radius:11px;background:var(--navy);display:grid;place-items:center;flex:none}
+.ri .ic2 svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ri b{display:block;color:var(--navy);font-size:15.5px}
 .ri span{display:block;color:var(--mut);font-size:13px}
 .ri .chev{margin-left:auto;width:18px;height:18px;stroke:#B9B4A7;fill:none;stroke-width:2.4;flex:none}
 .ri:active{background:#FBF8F1}
 .inf{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .inf button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:6px 4px;border-radius:12px;font-weight:700;font-size:13px;color:var(--navy);white-space:nowrap}
-.inf svg{width:20px;height:20px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inf svg{width:20px;height:20px;stroke:var(--navy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
@@ -255,7 +255,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "7.2";
+const APP_VERSION = "7.3";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";

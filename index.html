@@ -294,7 +294,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.4";
+const APP_VERSION = "8.5";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -388,7 +388,7 @@ function pintaNav(){let n=$("bnav");const r=SES?.perfil?.rol;document.body.class
   else h=navBtn("list","Acuerdos","imd","panel")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`;
   n.innerHTML=`<div class="in">${h}</div>`}
 function menuMas(){const r=SES.perfil.rol;const it=(ic,t,act)=>`<button class="mi" onclick="${act}">${ICO[ic]}${t}</button>`;
-  $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')"):""}
+  $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')")+it("team","Mis rivales","closeModal(1);go('coord','rivales')"):""}
   ${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
   <button class="full" style="margin-top:12px" onclick="closeModal(1)">Cerrar</button>`;$("modal").classList.remove("hide")}
 
@@ -543,12 +543,13 @@ function vCoord(){const tab=VIEW.tab||"inicio";const A=DATA.acuerdos;
   if(tab==="inicio")return`<div class="hi"><b>Hola, ${esc(String(SES.perfil.nombre).split(" ")[0])}</b><span>${esc(SES.perfil.entidad||"")}</span></div>
   <div class="acts">${act("plus","Proponer suspensión","go('coord','nuevo')","","big")}
   ${act("inbox","Por responder","go('coord','pend')",pend.length,pend.length?"hot":"")}${act("list","Mis acuerdos","go('coord','mios')",mios.length)}
-  ${act("coord","Contactos","go('coord','dir')")}</div>
+  ${act("coord","Contactos","go('coord','dir')")}${act("team","Mis rivales","go('coord','rivales')",(SES.perfil.rivales||[]).length||"")}</div>
   ${prox.length?`<h3 class="note" style="margin:4px 0 8px">EN CURSO</h3>`+prox.map(item).join(""):""}`;
   if(tab==="pend")return pend.length?pend.map(item).join(""):`<div class="card" style="text-align:center"><p class="note">Nada por responder.</p><button class="p" onclick="go('coord','nuevo')">Proponer suspensión</button></div>`;
   if(tab==="mios")return mios.length?mios.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Aún no hay acuerdos.</p></div>`;
   if(tab==="nuevo")return vNuevo();
   if(tab==="dir")return vDir();
+  if(tab==="rivales")return vRivales();
   if(tab==="codigo")return`<div class="card"><h2>Tengo un código</h2><input id="cdIn" placeholder="JDM-XXXXX" aria-label="Código" autocapitalize="characters"><div id="cdErr"></div><button class="p full" style="margin-top:10px" onclick="vincular(this)">Buscar</button></div>`;
   if(tab==="equipos")return`<div class="card"><h2>Mi perfil deportivo</h2><p class="note" style="margin-top:0">Sirve para que los demás coordinadores te encuentren.</p>
    <label for="meEnt">Club con el que competís</label><input id="meEnt" value="${esc(SES.perfil.entidad||"")}">
@@ -558,6 +559,28 @@ function vCoord(){const tab=VIEW.tab||"inicio";const A=DATA.acuerdos;
   return""}
 async function guardarEquipos(b){const eq=leerEquipos();
   try{const j=await api("misEquipos",{equipos:eq,deportes:leeChips("meDep"),categorias:leeChips("meCat"),entidad:$("meEnt").value.trim()},b);setSes(Object.assign(SES,{perfil:j.perfil}));DIR=null;toast("Perfil guardado");go("coord","equipos")}catch(e){fail("meErr",e)}}
+/* --- Mis rivales: agenda personal pegada de «Datos de los equipos» --- */
+const RE_TEL=/(?:\+?34[\s.]?)?([6789](?:[\s.]?\d){8})(?!\d)/;
+function parseRivales(t){const out=[];String(t||"").split(/\r?\n/).forEach(l=>{const m=l.match(RE_TEL);if(!m)return;
+  const tel=m[1].replace(/\D/g,"");const texto=l.replace(m[0]," ").replace(/\S+@\S+/g," ").replace(/\t+/g," · ").replace(/\s{2,}/g," ").replace(/^[\s·]+|[\s·]+$/g,"").toUpperCase();
+  out.push({texto,tel})});return out}
+function telDe(x){return String(x||"").replace(/\D/g,"").slice(-9)}
+function enApp(tel){const t=telDe(tel);return t&&(DIR||[]).find(u=>!u.yo&&telDe(u.tel)===t)}
+function vRivales(){afterFns.push(async()=>{await cargarDir();filtraRiv()});
+  return`<div class="card"><h2>Mis rivales</h2>
+<p class="note" style="margin-top:0">Pega aquí las filas de «Datos de los equipos» de los calendarios en PDF del IMD (equipo, coordinador y teléfono). Solo las ves tú. Luego los encuentras al proponer escribiendo el equipo.</p>
+<textarea id="rvPaste" class="nm" style="min-height:90px" placeholder="Pega aquí las filas copiadas del PDF"></textarea>
+<div id="rvErr"></div><button class="p full" style="margin-top:8px" onclick="addRivales(this)">Añadir a mi lista</button></div>
+<div class="card"><input id="rvQ" class="nm" oninput="filtraRiv()" aria-label="Buscar" placeholder="Buscar en mis rivales"><div id="rvRes"></div></div>`}
+function filtraRiv(){const box=$("rvRes");if(!box)return;const q=norm($("rvQ").value);const L=(SES.perfil.rivales||[]).map((r,i)=>({r,i})).filter(({r})=>!q||norm(r.texto+" "+r.tel).includes(q));
+  box.innerHTML=L.map(({r,i})=>{const u=enApp(r.tel);return`<div class="dir"><b>${esc(r.texto)}</b><div class="note">${esc(r.tel)} · ${u?`<b style="color:#1E7A3C">En la app: ${esc(u.nombre)}</b>`:"Aún no está en la app"}</div>
+   <div class="row" style="margin-top:6px"><a href="tel:${esc(r.tel)}"><button class="s" type="button">Llamar</button></a>${telWa(r.tel)?waBtn(r.tel,u?"Hola. Soy "+SES.perfil.nombre+". ":"Hola. Soy "+SES.perfil.nombre+". Para acordar suspensiones de partidos de los JJDDMM sin desplazarnos en balde, date de alta en Acuerdo Previo: "+location.origin+location.pathname,u?"WhatsApp":"Invitar"):""}<button class="s" type="button" onclick="delRival(${i},this)">Quitar</button></div></div>`}).join("")
+   ||`<p class="note">${(SES.perfil.rivales||[]).length?"Sin resultados.":"Tu lista está vacía."}</p>`}
+async function guardaRivales(L,b){const j=await api("misRivales",{rivales:L},b);setSes(Object.assign(SES,{perfil:Object.assign(SES.perfil,{rivales:j.perfil.rivales||[]})}))}
+async function addRivales(b){const nuevos=parseRivales($("rvPaste").value);if(!nuevos.length)return fail("rvErr",new Error("No encuentro ningún teléfono en lo pegado. Cada fila debe llevar el móvil."));
+  const L=(SES.perfil.rivales||[]).slice();let n=0;nuevos.forEach(x=>{const k=L.findIndex(y=>y.tel===x.tel&&norm(y.texto)===norm(x.texto));if(k<0){L.push(x);n++}});
+  try{await guardaRivales(L,b);$("rvPaste").value="";$("rvErr").innerHTML="";toast(n+" añadido"+(n===1?"":"s"));filtraRiv()}catch(e){fail("rvErr",e)}}
+async function delRival(i,b){if(!b.dataset.c){b.dataset.c=1;b.textContent="¿Seguro?";return}const L=(SES.perfil.rivales||[]).slice();L.splice(i,1);try{await guardaRivales(L,b);filtraRiv()}catch(e){toast(e.message)}}
 async function vincular(b){try{const j=await api("vincularCodigo",{codigo:$("cdIn").value},b);await cargar();openDetail(j.id)}catch(e){fail("cdErr",e)}}
 
 function vDir(){afterFns.push(filtraDir);return`<div class="card"><h2>Contactos</h2><input id="dQ" oninput="filtraDir()" aria-label="Buscar" placeholder="Buscar por nombre o teléfono"><div id="dRes"></div></div>`}
@@ -567,7 +590,7 @@ function filtraDir(){const q=norm($("dQ").value);const L=(DIR||[]).filter(u=>!u.
 
 /* --- Nueva propuesta: línea del calendario + coordinador rival + declaración --- */
 let ROL="",MOT="",AEM="",RIVS=[],FILA=null;
-function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;
+function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;window._RSUG=[];
   return`<div class="card"><h2 style="margin:0 0 4px">Proponer suspensión</h2>
 <div class="paso"><span class="n">1</span><b>Pega la línea de tu partido</b></div>
 <p class="note" style="margin:0 0 6px">Cópiala de la Consulta de Calendarios del IMD (fecha, hora, equipos y lugar).</p>
@@ -625,15 +648,20 @@ function pintaPartido(){const f=FILA;const okk=f.fecha&&f.hora&&f.local&&f.visit
     sugerirCo()}}
 const STOP=new Set(["club","colegio","futsal","futbol","sala","sevilla","escuela","deportivo","deportiva","asociacion","union","real","alevin","infantil","benjamin","prebenjamin","cadete","juvenil","senior","mixto","femenino","masculino","sscc","triana"]);
 function claves(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w))}
-function sugerirCo(){pintaCo()}
+function sugerirCo(){const rv=norm(ROL==="local"?FILA.visitante:FILA.local);const h=(SES.perfil.rivales||[]).filter(r=>rv&&norm(r.texto).includes(rv));
+  window._RSUG=h;pintaCo()}
 function buscaCo(){const box=$("nvCoRes");const toks=String($("nvCoQ").value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
   const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return false;const hay=norm(u.nombre)+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))}).slice(0,8);
-  box.innerHTML=(toks.length?L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="addCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.tel)}</span></button>`).join(""):"")
+  const R=toks.length?(SES.perfil.rivales||[]).filter(r=>{const h=norm(r.texto)+" "+telDe(r.tel);return toks.every(t=>h.includes(t))}).slice(0,6):[];
+  box.innerHTML=R.map(rivBtn).join("")+(toks.length?L.filter(u=>!R.some(r=>telDe(r.tel)===telDe(u.tel))).map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="addCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.tel)}</span></button>`).join(""):"")
     +`<button type="button" class="otro" onmousedown="event.preventDefault()" onclick="invitar()"><b>¿No aparece? Invítale a darse de alta</b><span>Le envías el enlace por WhatsApp</span></button>`;
   box.classList.remove("hide")}
+function rivBtn(r){const u=enApp(r.tel);return u?`<button type="button" onmousedown="event.preventDefault()" onclick="addCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>Mis rivales: ${esc(r.texto)}</span></button>`
+  :`<button type="button" class="otro" onmousedown="event.preventDefault()" onclick="location.href=waUrl('${esc(r.tel)}','Hola. Soy '+SES.perfil.nombre+'. Quiero proponerte suspender nuestro partido. Date de alta en Acuerdo Previo, es un minuto: '+location.origin+location.pathname)"><b>${esc(r.texto)}</b><span>${esc(r.tel)} · No está en la app: invítale por WhatsApp</span></button>`}
 function addCo(id){const u=(DIR||[]).find(x=>x.id===id);if(u)RIVS=[u];$("nvCoQ").value="";$("nvCoRes").classList.add("hide");pintaCo()}
 function togCo(id){const i=RIVS.findIndex(x=>x.id===id);if(i>=0)RIVS.splice(i,1);else addCo(id);pintaCo()}
 function pintaCo(){const c=$("nvSug");if(!c)return;const u=RIVS[0];
+  const sg=(window._RSUG||[]);if(!u&&sg.length){c.innerHTML=`<p class="note" style="margin:0 0 4px">En tu lista de rivales:</p><div class="acres" style="position:static;display:block">${sg.map(rivBtn).join("")}</div>`;return}
   c.innerHTML=u?`<label class="cand on"><input type="checkbox" checked onchange="RIVS=[];pintaCo()"><span class="q"><b>${esc(u.nombre)}</b><span>${esc(u.tel)}</span></span></label>`:""}
 function invitar(){const rv=FILA?(ROL==="local"?FILA.visitante:FILA.local):"tu equipo";const url=location.origin+location.pathname;
   const t=`Hola. Soy ${SES.perfil.nombre}. Quiero proponerte suspender nuestro partido${FILA?" del "+fd(FILA.fecha,FILA.hora):""} (${rv}). Date de alta en Acuerdo Previo, es un minuto: ${url}`;

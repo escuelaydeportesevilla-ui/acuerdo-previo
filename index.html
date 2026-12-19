@@ -229,6 +229,19 @@ button.ok2{background:var(--grn);border-color:var(--grn);color:#fff}
 .inf{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .inf button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:6px 4px;border-radius:12px;font-weight:700;font-size:13px;color:var(--navy);white-space:nowrap}
 .inf svg{width:20px;height:20px;stroke:var(--navy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ac{position:relative}
+.acres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:8;background:#fff;border:1px solid #D6D2C6;border-radius:12px;box-shadow:0 10px 24px rgba(13,42,120,.15);max-height:280px;overflow:auto}
+.acres button{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:10px 12px;min-height:52px;background:#fff;font-weight:400}
+.acres button+button{border-top:1px solid var(--line)}
+.acres b{display:block;color:var(--navy);font-size:14.5px}
+.acres span{display:block;color:var(--mut);font-size:12.5px}
+.acres button.otro b{color:var(--ora)}
+.rcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bluS);border:1px solid #C9D8F0}
+.rcard .q{flex:1 1 calc(100% - 50px);min-width:0}
+.rcard .acc2{display:flex;gap:8px;width:100%}.rcard .acc2 a{flex:1}.rcard .acc2 button{width:100%}.rcard b{display:block;color:var(--navy);font-size:14.5px}.rcard span{display:block;color:var(--mut);font-size:12.5px}
+.rcard a button{min-height:40px;padding:6px 10px}
+.rcard .x{border:0;background:transparent;min-height:40px;padding:0 6px;color:var(--mut);font-size:20px}
+input[type=date],input[type=time]{padding:10px 8px;font-size:15px}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
@@ -257,7 +270,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "7.4";
+const APP_VERSION = "7.5";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -526,7 +539,7 @@ function filtraDir(){const q=norm($("dQ").value);const L=(DIR||[]).filter(u=>!u.
 /* --- Nueva propuesta --- */
 function equiposRivales(mi){const L=[];(DIR||[]).filter(u=>!u.yo).forEach(u=>u.equipos.forEach(e=>{if(!mi||(norm(e.deporte)===norm(mi.deporte)&&norm(e.categoria)===norm(mi.categoria)))L.push({uid:u.id,coord:u.nombre,tel:u.tel,...e})}));return L.sort((a,b)=>(a.grupo===mi?.grupo?0:1)-(b.grupo===mi?.grupo?0:1)||a.nombre.localeCompare(b.nombre))}
 let ROL="local";
-function vNuevo(){const eq=SES.perfil.equipos||[];ROL="local";MOT="";AEM="";
+function vNuevo(){const eq=SES.perfil.equipos||[];ROL="local";MOT="";AEM="";RIVAL=null;
   if(!eq.some(eqOk))return`<div class="card"><h2>Proponer</h2><div class="warn">Tu equipo aún no está validado.</div><button onclick="go('coord','equipos')">Mis equipos</button></div>`;
   afterFns.push(()=>{nvEquipo()});
   return`<div class="card"><div class="sb"><h2 style="margin:0">Proponer suspensión</h2><button class="s" type="button" onclick="$('pasteBox').classList.toggle('hide');$('nvPaste').focus()">${ICO.clip.replace('<svg','<svg style="width:18px;height:18px;vertical-align:-4px;stroke:var(--ora);fill:none;stroke-width:2"')} Pegar</button></div>
@@ -535,8 +548,7 @@ function vNuevo(){const eq=SES.perfil.equipos||[];ROL="local";MOT="";AEM="";
 <label for="nvMi">Mi equipo</label><select id="nvMi" onchange="nvEquipo()">${eq.map((e,i)=>eqOk(e)?`<option value="${i}">${esc(e.nombre)}</option>`:"").join("")}</select>
 <div id="nvAviso"></div>
 <div class="seg" style="margin-top:10px"><button type="button" id="sgL" class="on" onclick="nvRol('local')">Local</button><button type="button" id="sgV" onclick="nvRol('visitante')">Visitante</button></div>
-<label for="nvRiv">Rival</label><select id="nvRiv" onchange="nvRival()"></select>
-<div id="nvOtroBox" class="hide"><input id="nvOtro" aria-label="Nombre del rival" placeholder="Nombre del rival" style="margin-top:8px" autocapitalize="characters"></div>
+<label for="nvRivQ">Rival</label><div class="ac"><input id="nvRivQ" autocomplete="off" autocapitalize="characters" placeholder="Escribe el nombre del equipo" oninput="RIVAL=null;pintaRival();buscaRival()" onfocus="buscaRival()" onblur="setTimeout(()=>$('nvRivRes')&&$('nvRivRes').classList.add('hide'),200)"><div id="nvRivRes" class="acres hide"></div></div><div id="nvRivSel"></div>
 <div class="g2"><div><label for="nvFec">Fecha</label><input id="nvFec" type="date"></div><div><label for="nvHor">Hora</label><input id="nvHor" type="time"></div></div>
 <label for="nvIns">Lugar</label><input id="nvIns">
 <label>Motivo</label><div class="chips" id="mots">${Object.keys(MOTIVOS).map(k=>`<button type="button" class="chipb" data-m="${k}" onclick="selMot('${k}')">${ICO["m_"+k]}${MOT_CORTO[k]}</button>`).join("")}</div>
@@ -555,11 +567,27 @@ function selMot(k){MOT=k;document.querySelectorAll("#mots .chipb").forEach(b=>b.
 function selAem(v){AEM=v;document.querySelectorAll("#aems .chipb").forEach(b=>b.classList.toggle("on",b.dataset.a===v))}
 function nvRol(r){ROL=r;$("sgL").classList.toggle("on",r==="local");$("sgV").classList.toggle("on",r==="visitante");nvLugar()}
 function miEq(){return(SES.perfil.equipos||[])[+$("nvMi").value]||{}}
-function nvEquipo(){const e=miEq();const R=equiposRivales(e);
-  $("nvRiv").innerHTML=R.map((x,i)=>`<option value="${i}">${esc(x.nombre)}${x.grupo&&x.grupo===e.grupo?"":" · "+esc(x.grupo||catTxt(x))}</option>`).join("")+`<option value="otro">Otro equipo (sin app)</option>`;
-  $("nvRiv")._R=R;$("nvAviso").innerHTML=(!e.grupo||!e.distrito)?`<div class="warn">Falta grupo o distrito. <button class="ghost" type="button" onclick="go('coord','equipos')"><b>Completar</b></button></div>`:"";nvRival()}
-function rivalSel(){const v=$("nvRiv").value;return v==="otro"?null:$("nvRiv")._R[+v]}
-function nvRival(){$("nvOtroBox").classList.toggle("hide",$("nvRiv").value!=="otro");nvLugar()}
+let RIVAL=null,TODOS=[];
+function todosEquipos(mi){const L=[];(DIR||[]).filter(u=>!u.yo).forEach(u=>u.equipos.forEach(e=>L.push({uid:u.id,coord:u.nombre,ent:u.entidad,tel:u.tel,...e,
+  misma:!!mi&&norm(e.deporte)===norm(mi.deporte)&&norm(e.categoria)===norm(mi.categoria),grupo2:!!mi&&e.grupo&&e.grupo===mi.grupo})));
+  return L.sort((a,b)=>(b.grupo2-a.grupo2)||(b.misma-a.misma)||a.nombre.localeCompare(b.nombre))}
+function nvEquipo(){const e=miEq();TODOS=todosEquipos(e);
+  $("nvAviso").innerHTML=(!e.grupo||!e.distrito)?`<div class="warn">Falta grupo o distrito. <button class="ghost" type="button" onclick="go('coord','equipos')"><b>Completar</b></button></div>`:"";nvRival()}
+function buscaRival(){const q=norm($("nvRivQ").value);const box=$("nvRivRes");
+  const L=(q?TODOS.filter(x=>norm(x.nombre+" "+x.coord+" "+x.ent).includes(q)):TODOS.filter(x=>x.misma)).slice(0,8);
+  const txt=$("nvRivQ").value.trim();
+  box.innerHTML=L.map(x=>`<button type="button" onmousedown="event.preventDefault()" onclick="selRival(${TODOS.indexOf(x)})"><b>${esc(x.nombre)}</b><span>${esc(x.coord)} · ${esc(catTxt(x))}${x.grupo?" · "+esc(x.grupo):""}</span></button>`).join("")
+   +(txt?`<button type="button" class="otro" onmousedown="event.preventDefault()" onclick="selOtro()"><b>Usar «${esc(txt.toUpperCase())}»</b><span>Equipo sin coordinador en la app</span></button>`:"")
+   +(!L.length&&!txt?`<button type="button" disabled><span>Escribe el nombre del equipo rival</span></button>`:"");
+  box.classList.toggle("hide",!box.innerHTML)}
+function selRival(i){RIVAL=TODOS[i];$("nvRivQ").value=RIVAL.nombre;$("nvRivRes").classList.add("hide");pintaRival();nvLugar()}
+function selOtro(){RIVAL=null;$("nvRivQ").value=$("nvRivQ").value.trim().toUpperCase();$("nvRivRes").classList.add("hide");pintaRival(true);nvLugar()}
+function pintaRival(otro){const c=$("nvRivSel");if(!c)return;
+  if(RIVAL){const r=RIVAL;c.innerHTML=`<div class="rcard"><div class="q"><span>Coordinador</span><b>${esc(r.coord)}</b><span>${esc(r.ent||"")}</span></div><button type="button" class="x" aria-label="Quitar rival" onclick="RIVAL=null;$('nvRivQ').value='';pintaRival();$('nvRivQ').focus()">×</button>
+   <div class="acc2">${telWa(r.tel)?waBtn(r.tel,"Hola "+String(r.coord).split(" ")[0]+", soy "+SES.perfil.nombre+". ","WhatsApp"):""}<a href="tel:${esc(r.tel)}"><button class="s" type="button">Llamar</button></a></div></div>`}
+  else c.innerHTML=otro&&$("nvRivQ").value?`<p class="note" style="margin:6px 2px 0">Sin coordinador en la app: le mandarás el código por WhatsApp.</p>`:""}
+function rivalSel(){return RIVAL}
+function nvRival(){pintaRival();nvLugar()}
 function nvLugar(){const e=miEq(),r=rivalSel();const v=ROL==="local"?e.campo:r?.campo;if(v&&!$("nvIns").dataset.pegado)$("nvIns").value=v}
 function pegar(){const t=$("nvPaste").value;if(!t.trim())return;const ok=[];
   const d=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(d){$("nvFec").value=`${d[3]}-${d[2].padStart(2,"0")}-${d[1].padStart(2,"0")}`;ok.push("fecha")}
@@ -569,21 +597,21 @@ function pegar(){const t=$("nvPaste").value;if(!t.trim())return;const ok=[];
   const nt=norm(t);const mis=SES.perfil.equipos||[];
   const mio=mis.map((e,i)=>({i,e,p:nt.indexOf(norm(e.nombre))})).filter(x=>x.p>=0&&eqOk(x.e)).sort((a,b)=>norm(b.e.nombre).length-norm(a.e.nombre).length)[0];
   if(mio){$("nvMi").value=mio.i;nvEquipo()}
-  const R=$("nvRiv")._R||[];
+  const R=TODOS;
   const riv=R.map((x,i)=>({i,x,p:nt.indexOf(norm(x.nombre))})).filter(x=>x.p>=0&&(!mio||norm(x.x.nombre)!==norm(mio.e.nombre))).sort((a,b)=>norm(b.x.nombre).length-norm(a.x.nombre).length)[0];
   const di=cells.findIndex(c=>/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(c));let loc="",vis="",lug="";
   if(di>=0&&cells.length>=di+6&&/^\d{1,2}[:.]\d{2}$/.test(cells[di+1])){loc=cells[di+2];vis=cells[di+3];if(/^\d+\s*-\s*\d+$/.test(cells[di+4]))lug=cells[di+5]}
   if(!lug){const m=t.match(/\d+\s*-\s*\d+\s+(.+?)(?:\s+(LUNES|MARTES|MI[EÉ]RCOLES|JUEVES|VIERNES|S[AÁ]BADO|DOMINGO)\b|\s*$)/i);if(m)lug=m[1].trim()}
   if(mio){const pm=nt.indexOf(norm(mio.e.nombre));const pr=riv?nt.indexOf(norm(riv.x.nombre)):-1;
     if(loc&&vis)nvRol(norm(loc)===norm(mio.e.nombre)?"local":"visitante");else if(pr>=0)nvRol(pm<pr?"local":"visitante");ok.push("mi equipo")}
-  if(riv){$("nvRiv").value=riv.i;nvRival();ok.push("rival")}
+  if(riv){selRival(riv.i);ok.push("rival")}
   else{let otro=mio&&loc&&vis?(norm(loc)===norm(mio.e.nombre)?vis:loc):"";
     if(!otro&&mio){const s=t.replace(/\d{1,2}\/\d{1,2}\/\d{4}/,"").replace(/\b\d{1,2}[:.]\d{2}\b/,"");const sc=s.search(/\d+\s*-\s*\d+/);if(sc>0){const antes=s.slice(0,sc).replace(new RegExp(mio.e.nombre.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"").trim();if(antes)otro=antes}}
-    if(otro){$("nvRiv").value="otro";nvRival();$("nvOtro").value=otro.toUpperCase();ok.push("rival (sin cuenta en la app)")}}
+    if(otro){$("nvRivQ").value=otro;selOtro();ok.push("rival (sin cuenta en la app)")}}
   if(lug){$("nvIns").value=lug;$("nvIns").dataset.pegado="1";ok.push("lugar")}
   $("nvPasteMsg").innerHTML=ok.length?`<div class="ok">Rellenado: ${esc(ok.join(", "))}.</div>`:`<div class="warn">Formato no reconocido.</div>`}
 async function crear(b){const g=id=>$(id).value.trim();const e=miEq(),r=rivalSel();
-  const rivalNom=r?r.nombre:g("nvOtro").toUpperCase();
+  const rivalNom=r?r.nombre:g("nvRivQ").toUpperCase();
   const d={competicion:competicion(),temporada:temporada(),deporte:e.deporte,categoria:e.categoria,genero:e.genero,distrito:e.distrito||"",grupo:e.grupo||"",jornada:g("nvJor"),
     fecha:g("nvFec"),hora:g("nvHor"),local:ROL==="local"?e.nombre:rivalNom,visitante:ROL==="local"?rivalNom:e.nombre,lugar:g("nvIns"),propone:ROL,rival_id:r?r.uid:"",
     motivo:MOT,aviso_aemet:MOT==="meteo"?(AEM||"Sin aviso (previsión)"):"",justificacion:g("nvJus"),jugadores:g("nvJug"),propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};

@@ -139,6 +139,41 @@ img.ev{max-width:100%;border-radius:9px;border:1px solid var(--line);margin-top:
 .pw{position:relative}.pw input{padding-right:52px}
 .pw .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);min-height:38px;width:44px;padding:0;border:0;background:transparent;display:grid;place-items:center}
 .pw .eye svg{width:22px;height:22px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+body.nav main{padding-bottom:96px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(13,42,120,.08);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav .in{max-width:780px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end}
+.bnav button{border:0;background:transparent;min-height:54px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--mut);position:relative}
+.bnav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--navy)}
+.bnav button.fab{color:#fff}
+.bnav button.fab .c{width:58px;height:58px;margin-top:-26px;border-radius:50%;background:var(--ora);display:grid;place-items:center;box-shadow:0 6px 16px rgba(184,92,0,.4);border:4px solid #fff}
+.bnav button.fab svg{width:28px;height:28px;stroke-width:2.6}
+.bnav button.fab .t{color:var(--ora)}
+.bnav .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.act{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:104px;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:left;position:relative}
+.act svg{width:28px;height:28px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.act b{font-size:15px;color:var(--navy);line-height:1.2}
+.act .n{position:absolute;top:12px;right:12px;font-size:22px;font-weight:800;color:var(--ora)}
+.act.big{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:76px;background:var(--ora);border-color:var(--ora)}
+.act.big svg{stroke:#fff;width:32px;height:32px}.act.big b{color:#fff;font-size:18px}
+.act.hot{border:2px solid var(--red)}.act.hot .n{color:var(--red)}
+.hi{margin:2px 0 12px}.hi b{display:block;font-size:20px;color:var(--navy)}.hi span{color:var(--mut);font-size:13.5px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chipb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:8px 4px;border-radius:12px;border:1.5px solid #D6D2C6;background:#fff;font-size:12.5px;font-weight:700;color:var(--ink);text-align:center;line-height:1.15}
+.chipb svg{width:24px;height:24px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chipb.on{border-color:var(--navy);background:var(--navy);color:#fff}.chipb.on svg{stroke:var(--gold)}
+.chips.c4 .chipb{min-height:46px}
+.chipb.am.on{background:#E5A50A;border-color:#E5A50A;color:var(--navy)}.chipb.na.on{background:#E46A00;border-color:#E46A00}.chipb.ro.on{background:var(--red);border-color:var(--red)}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigbtns button{min-height:56px;font-size:16px}
+button.ok2{background:var(--grn);border-color:var(--grn);color:#fff}
+.sheet a,.sheet button.mi{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:700;color:var(--navy);text-decoration:none;font-size:15.5px;min-height:52px}
+.sheet svg{width:24px;height:24px;stroke:var(--ora);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.colab{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px}
+.colab img{width:150px;height:auto}
 footer{color:var(--mut);font-size:12.5px;text-align:center;padding:14px 14px calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
@@ -155,6 +190,7 @@ footer a{color:var(--navy)}
 <div id="ld" class="loading hide"></div>
 <main class="wrap" id="app"></main>
 <footer>
+  <div id="colab"></div>
   <img src="icons/logo-ed.jpg" alt="Escuela & Deporte" width="170" height="84">
   App propiedad de <b>Escuela &amp; Deporte</b> · <a href="https://www.escuelaydeporte.com" target="_blank" rel="noopener">escuelaydeporte.com</a><br>
   © <span id="anio"></span> Todos los derechos reservados · Herramienta de apoyo a los Juegos Deportivos Municipales de Sevilla (art. 42 Normativa General JJDDMM)<br>
@@ -164,7 +200,8 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "5.3";
+const APP_VERSION = "6.0";
+const MOSTRAR_LOGO_IMD = false; // activar solo con autorización escrita del IMD
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
 
 const DEPORTES=["Fútbol Sala","Fútbol Siete","Baloncesto","Voleibol","Rugby","Hockey sobre Patines","Hockey Línea","Tenis","Pádel"];
@@ -172,6 +209,7 @@ const DISTRITOS=["Bellavista-La Palmera","Casco Antiguo","Cerro-Amate","Este-Alc
 const CATEGORIAS=["Prebenjamín","Benjamín","Alevín","Infantil","Cadete","Juvenil","Senior","Veterano","Mini femenina","Única femenina","Discapacidad"];
 const GENEROS=["Mixto","Masculino","Femenino"];
 const MOTIVOS={meteo:"Aviso o amenaza meteorológica (AEMET)",lluvia:"Lluvia que impide jugar",terreno:"Instalación / pista no apta",cierre:"Instalación cerrada o no disponible",urgencia:"Urgencia sobrevenida grave",otra:"Otra causa sobrevenida"};
+const MOT_CORTO={meteo:"Aviso AEMET",lluvia:"Lluvia",terreno:"Pista no apta",cierre:"Instalación cerrada",urgencia:"Urgencia",otra:"Otra causa"};
 const ESTADOS={propuesto:"Pendiente del rival",aceptado:"Acordado · falta árbitro",cerrado:"Suspendido · nadie se desplaza",rechazado:"Rechazado · se juega",retirado:"Retirado · se juega"};
 
 let SES=null;try{SES=JSON.parse(localStorage.getItem("ap_ses")||"null")}catch(e){}
@@ -231,16 +269,32 @@ function go(v,tab){VIEW={v,tab:tab||null,f:{}};render();window.scrollTo(0,0)}
 async function logout(){try{await api("logout")}catch(e){}setSes(null);DIR=null;go("home")}
 let afterFns=[];function afterRender(){const f=afterFns;afterFns=[];f.forEach(x=>x())}
 async function render(){
-  $("btnOut").classList.toggle("hide",!SES);
+  $("btnOut").classList.add("hide");
   const r=SES?.perfil?.rol;
   $("hdrSub").textContent=r==="coord"?SES.perfil.nombre:r==="arb"?"Árbitro · "+(SES.perfil.nombre||SES.perfil.dni):r==="imd"?"IMD · consulta":r==="gestor"?"Gestión":"Suspensión acordada de partidos";
-  if(VIEW.v==="info"){$("app").innerHTML=vInfo();return}
+  if(VIEW.v==="info"){$("app").innerHTML=vInfo();pintaNav();return}
   if(!SES){$("app").innerHTML=VIEW.v==="recuperar"?vRecuperar():VIEW.v==="registro"?vRegistro():VIEW.v==="login"?vLogin():vHome();afterRender();return}
   if(VIEW.v==="home"||VIEW.v==="login")VIEW.v=r;
   $("app").innerHTML=`<div class="card"><p class="note">Cargando…</p></div>`;
   try{if(r==="coord"){const[,pf]=await Promise.all([cargar(),api("perfil")]);setSes(Object.assign(SES,{perfil:pf.perfil}));await cargarDir()}else await cargar()}catch(e){$("app").innerHTML=`<div class="err">${esc(e.message)}</div><button onclick="render()">Reintentar</button>`;return}
   $("app").innerHTML=r==="coord"?vCoord():r==="arb"?vArb():vPanel();
-  afterRender()}
+  pintaNav();afterRender()}
+function navBtn(ic,t,v,tab,badge){const on=VIEW.v===v&&(VIEW.tab||defTab(v))===tab;return`<button class="${on?"on":""}" onclick="go('${v}','${tab}')">${ICO[ic]}<span>${t}</span>${badge?`<span class="badge">${badge}</span>`:""}</button>`}
+function defTab(v){return v==="coord"?"inicio":v==="arb"?"alertas":"panel"}
+function pintaNav(){let n=$("bnav");const r=SES?.perfil?.rol;document.body.classList.toggle("nav",!!r);
+  if(!r){if(n)n.remove();return}
+  if(!n){n=document.createElement("nav");n.id="bnav";n.className="bnav";document.body.appendChild(n)}
+  const A=DATA.acuerdos||[];let h="";
+  if(r==="coord"){const p=A.filter(a=>a.estado==="propuesto"&&!a.soyProponente).length;
+    h=navBtn("home","Inicio","coord","inicio")+navBtn("inbox","Pendientes","coord","pend",p)+`<button class="fab" onclick="go('coord','nuevo')"><span class="c">${ICO.plus}</span><span class="t">Proponer</span></button>`+navBtn("list","Acuerdos","coord","mios")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`}
+  else if(r==="arb"){const c=A.filter(a=>a.estado==="aceptado").length;h=navBtn("inbox","Alertas","arb","alertas",c)+navBtn("search","Por liga","arb","ligas")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`}
+  else if(r==="gestor")h=navBtn("list","Acuerdos","gestor","panel")+navBtn("coord","Coordinadores","gestor","coords")+navBtn("arb","Árbitros","gestor","accesos")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`;
+  else h=navBtn("list","Acuerdos","imd","panel")+`<button onclick="menuMas()">${ICO.more}<span>Más</span></button>`;
+  n.innerHTML=`<div class="in">${h}</div>`}
+function menuMas(){const r=SES.perfil.rol;const it=(ic,t,act)=>`<button class="mi" onclick="${act}">${ICO[ic]}${t}</button>`;
+  $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')")+it("team","Mis equipos","closeModal(1);go('coord','equipos')")+it("key","Tengo un código","closeModal(1);go('coord','codigo')"):""}
+  ${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
+  <button class="full" style="margin-top:12px" onclick="closeModal(1)">Cerrar</button>`;$("modal").classList.remove("hide")}
 
 /* ===== Contraseñas visibles ===== */
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -250,6 +304,22 @@ function verPw(id,b){const i=$(id);const v=i.type==="password";i.type=v?"text":"
 
 /* ===== Portada y acceso ===== */
 const ICO={
+ home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg>',
+ inbox:'<svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+ more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',
+ team:'<svg viewBox="0 0 24 24"><path d="M8 3l-5 3 2 4 2-1v11h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg>',
+ key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>',
+ out:'<svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg>',
+ search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ clip:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6"/></svg>',
+ m_meteo:'<svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 1 1 1.2-7.8A5 5 0 0 1 18 9a3 3 0 0 1 0 6z"/><path d="M12 12v3M12 18h.01"/></svg>',
+ m_lluvia:'<svg viewBox="0 0 24 24"><path d="M7 13a4 4 0 1 1 1.2-7.8A5 5 0 0 1 18 7a3 3 0 0 1 0 6z"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3"/></svg>',
+ m_terreno:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/><path d="M6 21c1-1 2-1 3 0s2 1 3 0 2-1 3 0 2 1 3 0"/></svg>',
+ m_cierre:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ m_urgencia:'<svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/></svg>',
+ m_otra:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
  coord:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.4"/></svg>',
  arb:'<svg viewBox="0 0 24 24"><path d="M3 10h9.5a4.5 4.5 0 1 1-4.3 5.8L3 14z"/><circle cx="12.5" cy="14.5" r="1.4"/><path d="M14 6l2-3M18 8l3-1.5M17 4.5l1.5-2"/></svg>',
  imd:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/></svg>',
@@ -262,11 +332,11 @@ function tile(ic,t,sub,act,cls=""){return`<button class="tile ${cls}" onclick="$
 function vHome(){return`<section class="hero">${RAIN}
 <img class="ic" src="icons/icon-192.png" alt="">
 <h2>Que nadie se desplace en balde</h2>
-<p>Si llueve o surge un imprevisto, acordad la suspensión del partido con el rival y el árbitro antes de salir de casa.</p>
+<p>Lluvia o imprevisto: acordad la suspensión antes de salir.</p>
 <button class="cta" onclick="go('login','coord')">Entrar como coordinador/a</button></section>
 ${vInstall()}
 <div class="tiles">
-${tile("alta","Solicitar acceso","Coordinadores de equipo","go('registro')","main")}
+${tile("alta","Solicitar acceso","Para coordinadores","go('registro')","main")}
 ${tile("coord","Coordinadores","Proponer o aceptar","go('login','coord')")}
 ${tile("arb","Árbitros","Alertas y conformidad","go('login','arb')")}
 ${tile("imd","IMD","Consulta y exportación","go('login','imd')")}
@@ -315,7 +385,7 @@ function vLogin(){const t=VIEW.tab;const back=`<button onclick="go('home')">Volv
   return`<div class="card"><h2>Gestión de la app</h2>
   <label for="lgPass">Clave de gestión</label>${pw("lgPass","current-password",`onkeydown="if(event.key==='Enter')loginGestor(this)"`)}
   <div id="lgErr"></div><div class="row" style="margin-top:14px"><button class="p" onclick="loginGestor(this)">Entrar</button>${back}</div></div>`}
-async function loginCoord(b){try{const j=await api("loginCoord",{email:$("lgMail").value,pass:$("lgPass").value},b);setSes({token:j.token,perfil:j.perfil});go("coord","pend")}catch(e){fail("lgErr",e)}}
+async function loginCoord(b){try{const j=await api("loginCoord",{email:$("lgMail").value,pass:$("lgPass").value},b);setSes({token:j.token,perfil:j.perfil});go("coord","inicio")}catch(e){fail("lgErr",e)}}
 async function loginArb(b){const d=$("lgDni").value;if(!dniOk(d))return fail("lgErr",new Error("DNI/NIE no válido"));
   try{const j=await api("loginArb",{usuario:$("lgUsu").value.trim(),pass:$("lgPass").value,dni:d},b);setSes({token:j.token,perfil:j.perfil});go("arb","alertas")}catch(e){fail("lgErr",e)}}
 async function loginIMD(b){try{const j=await api("loginIMD",{usuario:$("lgUsu").value.trim(),pass:$("lgPass").value},b);setSes({token:j.token,perfil:j.perfil});go("imd","panel")}catch(e){fail("lgErr",e)}}
@@ -371,27 +441,29 @@ async function registrar(b){const g=id=>$(id).value.trim();const e=[];const equi
     $("app").innerHTML=`<div class="card"><div class="ok">Solicitud enviada. Te avisaremos por correo cuando la cuenta esté activa.</div><button onclick="go('home')">Volver</button></div>`}catch(x){fail("rgErr",x)}}
 
 /* ===== Coordinador ===== */
-function vCoord(){const tab=VIEW.tab||"pend";const A=DATA.acuerdos;
+function act(ic,t,a,n,cls=""){return`<button class="act ${cls}" onclick="${a}">${ICO[ic]}<b>${t}</b>${n!==undefined&&n!==""?`<span class="n">${n}</span>`:""}</button>`}
+function vCoord(){const tab=VIEW.tab||"inicio";const A=DATA.acuerdos;
   const pend=A.filter(a=>a.estado==="propuesto"&&!a.soyProponente);
   const mios=A.filter(a=>!(a.estado==="propuesto"&&!a.soyProponente)).sort((x,y)=>mt(y)-mt(x));
-  let body="";
-  if(tab==="pend")body=pend.length?`<p class="note">Propuestas de otros equipos que debes aceptar o rechazar.</p>`+pend.map(item).join(""):`<div class="card"><p class="note" style="margin:0">No tienes propuestas pendientes.</p></div><button class="p full" onclick="go('coord','nuevo')">Proponer una suspensión</button>`;
-  if(tab==="mios")body=mios.length?mios.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Aún no hay acuerdos.</p></div>`;
-  if(tab==="nuevo")body=vNuevo();
-  if(tab==="dir")body=vDir();
-  if(tab==="equipos")body=`<div class="card"><h2>Mis equipos</h2><p class="note" style="margin-top:0">Con estos datos se rellenan solas tus propuestas. Los equipos nuevos o con nombre cambiado los valida la gestión antes de poder usarlos.</p><div id="meEq">${(SES.perfil.equipos||[]).map(eqBox).join("")}</div>
-   <button class="s" type="button" onclick="$('meEq').insertAdjacentHTML('beforeend',eqBox())">+ Añadir equipo</button><div id="meErr"></div><button class="p full" style="margin-top:12px" onclick="guardarEquipos(this)">Guardar</button></div>
-   <div class="card"><h2>Tengo un código</h2><label for="cdIn">Código de propuesta</label><input id="cdIn" placeholder="JDM-XXXXX" autocapitalize="characters"><div id="cdErr"></div><button class="s" style="margin-top:10px" onclick="vincular(this)">Buscar</button></div>`;
-  return`<div class="tabs"><button class="${tab==="pend"?"on":""}" onclick="go('coord','pend')">Pendientes${pend.length?`<span class="badge">${pend.length}</span>`:""}</button>
-  <button class="${tab==="nuevo"?"on":""}" onclick="go('coord','nuevo')">+ Proponer</button>
-  <button class="${tab==="mios"?"on":""}" onclick="go('coord','mios')">Mis acuerdos</button>
-  <button class="${tab==="dir"?"on":""}" onclick="go('coord','dir')">Coordinadores</button>
-  <button class="${tab==="equipos"?"on":""}" onclick="go('coord','equipos')">Mis equipos</button></div>${body}`}
+  const prox=A.filter(a=>hTo(a)>-3&&["propuesto","aceptado"].includes(a.estado)).sort((x,y)=>mt(x)-mt(y));
+  if(tab==="inicio")return`<div class="hi"><b>Hola, ${esc(String(SES.perfil.nombre).split(" ")[0])}</b><span>${esc((SES.perfil.equipos||[]).filter(eqOk).length)} equipo(s) activos</span></div>
+  <div class="acts">${act("plus","Proponer suspensión","go('coord','nuevo')","","big")}
+  ${act("inbox","Por responder","go('coord','pend')",pend.length,pend.length?"hot":"")}${act("list","Mis acuerdos","go('coord','mios')",mios.length)}
+  ${act("coord","Contactos","go('coord','dir')")}${act("team","Mis equipos","go('coord','equipos')")}</div>
+  ${prox.length?`<h3 class="note" style="margin:4px 0 8px">EN CURSO</h3>`+prox.map(item).join(""):""}`;
+  if(tab==="pend")return pend.length?pend.map(item).join(""):`<div class="card" style="text-align:center"><p class="note">Nada por responder.</p><button class="p" onclick="go('coord','nuevo')">Proponer suspensión</button></div>`;
+  if(tab==="mios")return mios.length?mios.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Aún no hay acuerdos.</p></div>`;
+  if(tab==="nuevo")return vNuevo();
+  if(tab==="dir")return vDir();
+  if(tab==="codigo")return`<div class="card"><h2>Tengo un código</h2><input id="cdIn" placeholder="JDM-XXXXX" aria-label="Código" autocapitalize="characters"><div id="cdErr"></div><button class="p full" style="margin-top:10px" onclick="vincular(this)">Buscar</button></div>`;
+  if(tab==="equipos")return`<div class="card"><h2>Mis equipos</h2><div id="meEq">${(SES.perfil.equipos||[]).map(eqBox).join("")}</div>
+   <button class="s" type="button" onclick="$('meEq').insertAdjacentHTML('beforeend',eqBox())">+ Añadir equipo</button><p class="note">Los equipos nuevos los valida la gestión.</p><div id="meErr"></div><button class="p full" onclick="guardarEquipos(this)">Guardar</button></div>`;
+  return""}
 async function guardarEquipos(b){const eq=leerEquipos();if(!eq.length)return fail("meErr",new Error("Debe quedar al menos un equipo."));
   try{const j=await api("misEquipos",{equipos:eq},b);setSes(Object.assign(SES,{perfil:j.perfil}));DIR=null;toast(j.pendientes?"Guardado. "+j.pendientes+" equipo(s) pendiente(s) de validar.":"Equipos guardados");go("coord","equipos")}catch(e){fail("meErr",e)}}
 async function vincular(b){try{const j=await api("vincularCodigo",{codigo:$("cdIn").value},b);await cargar();openDetail(j.id)}catch(e){fail("cdErr",e)}}
 
-function vDir(){afterFns.push(filtraDir);return`<div class="card"><h2>Coordinadores</h2><label for="dQ">Buscar equipo, club o persona</label><input id="dQ" oninput="filtraDir()" placeholder="p. ej. LABRADORES o ALEVIN"><div id="dRes"></div></div>`}
+function vDir(){afterFns.push(filtraDir);return`<div class="card"><h2>Contactos</h2><input id="dQ" oninput="filtraDir()" aria-label="Buscar" placeholder="Buscar equipo, club o persona"><div id="dRes"></div></div>`}
 function filtraDir(){const q=norm($("dQ").value);const L=(DIR||[]).filter(u=>!u.yo&&(!q||norm(u.nombre+u.entidad+u.equipos.map(e=>e.nombre+e.categoria+e.grupo).join("")).includes(q)));
   $("dRes").innerHTML=L.map(u=>`<div class="dir"><b>${esc(u.nombre)}</b> <span class="note">· ${esc(u.entidad)}</span>
    <div class="note">${u.equipos.map(e=>`${esc(e.nombre)} · ${esc(catTxt(e))}${e.grupo?" · "+esc(e.grupo):""}`).join("<br>")}</div>
@@ -400,37 +472,38 @@ function filtraDir(){const q=norm($("dQ").value);const L=(DIR||[]).filter(u=>!u.
 /* --- Nueva propuesta --- */
 function equiposRivales(mi){const L=[];(DIR||[]).filter(u=>!u.yo).forEach(u=>u.equipos.forEach(e=>{if(!mi||(norm(e.deporte)===norm(mi.deporte)&&norm(e.categoria)===norm(mi.categoria)))L.push({uid:u.id,coord:u.nombre,tel:u.tel,...e})}));return L.sort((a,b)=>(a.grupo===mi?.grupo?0:1)-(b.grupo===mi?.grupo?0:1)||a.nombre.localeCompare(b.nombre))}
 let ROL="local";
-function vNuevo(){const eq=SES.perfil.equipos||[];ROL="local";
-  if(!eq.some(eqOk))return`<div class="card"><h2>Proponer suspensión</h2><div class="warn">Aún no tienes ningún equipo validado. En cuanto la gestión lo valide podrás proponer suspensiones.</div><button onclick="go('coord','equipos')">Ver mis equipos</button></div>`;
+function vNuevo(){const eq=SES.perfil.equipos||[];ROL="local";MOT="";AEM="";
+  if(!eq.some(eqOk))return`<div class="card"><h2>Proponer</h2><div class="warn">Tu equipo aún no está validado.</div><button onclick="go('coord','equipos')">Mis equipos</button></div>`;
   afterFns.push(()=>{nvEquipo()});
-  return`<div class="card"><h2>Proponer suspensión</h2>
-<div class="paste"><label for="nvPaste" style="margin-top:0;color:#6E3D00">Atajo: pega la fila del partido copiada del calendario del IMD</label>
-<textarea id="nvPaste" style="min-height:64px" placeholder="19/12/2026 17:30 FUTSAL RC LABRADORES ALEVIN B GIRALDA SUR FUTSAL 0-0 CLUB REAL CIRCULO DE LABRADORES…"></textarea>
-<button class="s" style="margin-top:8px" type="button" onclick="pegar()">Rellenar con lo pegado</button><div id="nvPasteMsg"></div></div>
+  return`<div class="card"><div class="sb"><h2 style="margin:0">Proponer suspensión</h2><button class="s" type="button" onclick="$('pasteBox').classList.toggle('hide');$('nvPaste').focus()">${ICO.clip.replace('<svg','<svg style="width:18px;height:18px;vertical-align:-4px;stroke:var(--ora);fill:none;stroke-width:2"')} Pegar</button></div>
+<div id="pasteBox" class="paste hide" style="margin-top:10px"><textarea id="nvPaste" style="min-height:60px" aria-label="Fila del calendario" placeholder="Pega aquí la fila del calendario del IMD"></textarea>
+<button class="p s" style="margin-top:8px" type="button" onclick="pegar()">Rellenar</button><div id="nvPasteMsg"></div></div>
 <label for="nvMi">Mi equipo</label><select id="nvMi" onchange="nvEquipo()">${eq.map((e,i)=>eqOk(e)?`<option value="${i}">${esc(e.nombre)}</option>`:"").join("")}</select>
-<label>Jugamos como</label><div class="seg"><button type="button" id="sgL" class="on" onclick="nvRol('local')">Local</button><button type="button" id="sgV" onclick="nvRol('visitante')">Visitante</button></div>
+<div id="nvAviso"></div>
+<div class="seg" style="margin-top:10px"><button type="button" id="sgL" class="on" onclick="nvRol('local')">Local</button><button type="button" id="sgV" onclick="nvRol('visitante')">Visitante</button></div>
 <label for="nvRiv">Rival</label><select id="nvRiv" onchange="nvRival()"></select>
-<div id="nvOtroBox" class="hide"><label for="nvOtro">Nombre del rival (como en el calendario)</label><input id="nvOtro" autocapitalize="characters"></div>
+<div id="nvOtroBox" class="hide"><input id="nvOtro" aria-label="Nombre del rival" placeholder="Nombre del rival" style="margin-top:8px" autocapitalize="characters"></div>
 <div class="g2"><div><label for="nvFec">Fecha</label><input id="nvFec" type="date"></div><div><label for="nvHor">Hora</label><input id="nvHor" type="time"></div></div>
 <label for="nvIns">Lugar</label><input id="nvIns">
-<label for="nvMot">Motivo</label><select id="nvMot" onchange="$('nvAemetBox').classList.toggle('hide',this.value!=='meteo')">${Object.entries(MOTIVOS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select>
-<div id="nvAemetBox"><label for="nvAem">Aviso AEMET</label><select id="nvAem">${opts(["Sin aviso (previsión)","Amarillo","Naranja","Rojo"])}</select></div>
-<label for="nvJus">Explicación breve</label><textarea id="nvJus" placeholder="Ej.: pista descubierta encharcada, aviso naranja toda la tarde."></textarea>
-<label for="nvFoto">Foto (opcional · se borra a los 10 días)</label><input id="nvFoto" type="file" accept="image/*">
-<div id="nvAviso"></div>
-<details><summary>Opcional: jornada, jugadores y fecha alternativa</summary>
-<div class="g2"><div><label for="nvJor">Jornada</label><input id="nvJor" type="number" min="1" inputmode="numeric"></div><div><label for="nvJug">Jugadores convocados</label><input id="nvJug" type="number" min="0" inputmode="numeric" value="10"></div></div>
-<label class="chk" style="margin-bottom:0"><input type="checkbox" id="nvProp" onchange="$('nvNF').classList.toggle('hide',!this.checked)"><span>Ya hemos acordado otra fecha</span></label>
-<div id="nvNF" class="hide"><div class="g2"><div><label for="nvNFe">Nueva fecha</label><input id="nvNFe" type="date"></div><div><label for="nvNHo">Hora</label><input id="nvNHo" type="time"></div></div><label for="nvNTe">Lugar</label><input id="nvNTe"></div>
-<p class="note" style="margin:10px 0 0">Si no indicas fecha alternativa, la nueva fecha la fija el IMD.</p>
+<label>Motivo</label><div class="chips" id="mots">${Object.keys(MOTIVOS).map(k=>`<button type="button" class="chipb" data-m="${k}" onclick="selMot('${k}')">${ICO["m_"+k]}${MOT_CORTO[k]}</button>`).join("")}</div>
+<div id="nvAemetBox" class="hide"><label>Nivel de aviso</label><div class="chips c4" id="aems">${[["","Sin aviso",""],["Amarillo","Amarillo","am"],["Naranja","Naranja","na"],["Rojo","Rojo","ro"]].map(([v,t,c])=>`<button type="button" class="chipb ${c}" data-a="${v}" onclick="selAem('${v}')">${t}</button>`).join("")}</div></div>
+<textarea id="nvJus" aria-label="Explicación" style="margin-top:10px;min-height:64px" placeholder="Explicación breve"></textarea>
+<label class="s" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="nvFoto" type="file" accept="image/*" style="min-height:0"></label>
+<details><summary>Más opciones</summary>
+<div class="g2"><div><label for="nvJor">Jornada</label><input id="nvJor" type="number" min="1" inputmode="numeric"></div><div><label for="nvJug">Jugadores</label><input id="nvJug" type="number" min="0" inputmode="numeric" value="10"></div></div>
+<label class="chk" style="margin-bottom:0"><input type="checkbox" id="nvProp" onchange="$('nvNF').classList.toggle('hide',!this.checked)"><span>Ya tenemos otra fecha</span></label>
+<div id="nvNF" class="hide"><div class="g2"><div><label for="nvNFe">Fecha</label><input id="nvNFe" type="date"></div><div><label for="nvNHo">Hora</label><input id="nvNHo" type="time"></div></div><label for="nvNTe">Lugar</label><input id="nvNTe"></div>
 </details>
-<label class="chk"><input type="checkbox" id="nvDecl"><span>Declaro que es una causa sobrevenida y que la información es veraz.</span></label>
-<div id="nvMsg"></div><button class="p full" onclick="crear(this)">Enviar al rival</button></div>`}
+<label class="chk"><input type="checkbox" id="nvDecl"><span>Es una causa sobrevenida y real.</span></label>
+<div id="nvMsg"></div><button class="p full" style="min-height:54px;font-size:17px" onclick="crear(this)">Enviar al rival</button></div>`}
+let MOT="",AEM="";
+function selMot(k){MOT=k;document.querySelectorAll("#mots .chipb").forEach(b=>b.classList.toggle("on",b.dataset.m===k));$("nvAemetBox").classList.toggle("hide",k!=="meteo")}
+function selAem(v){AEM=v;document.querySelectorAll("#aems .chipb").forEach(b=>b.classList.toggle("on",b.dataset.a===v))}
 function nvRol(r){ROL=r;$("sgL").classList.toggle("on",r==="local");$("sgV").classList.toggle("on",r==="visitante");nvLugar()}
 function miEq(){return(SES.perfil.equipos||[])[+$("nvMi").value]||{}}
 function nvEquipo(){const e=miEq();const R=equiposRivales(e);
-  $("nvRiv").innerHTML=R.map((x,i)=>`<option value="${i}">${esc(x.nombre)}${x.grupo&&x.grupo===e.grupo?"":" · "+esc(x.grupo||catTxt(x))}</option>`).join("")+`<option value="otro">Otro equipo (sin coordinador en la app)</option>`;
-  $("nvRiv")._R=R;$("nvAviso").innerHTML=(!e.grupo||!e.distrito)?`<div class="warn">A tu equipo le faltan el grupo o el distrito. Complétalos una vez en <button class="ghost" type="button" onclick="go('coord','equipos')"><b>Mis equipos</b></button> y no tendrás que volver a ponerlos.</div>`:"";nvRival()}
+  $("nvRiv").innerHTML=R.map((x,i)=>`<option value="${i}">${esc(x.nombre)}${x.grupo&&x.grupo===e.grupo?"":" · "+esc(x.grupo||catTxt(x))}</option>`).join("")+`<option value="otro">Otro equipo (sin app)</option>`;
+  $("nvRiv")._R=R;$("nvAviso").innerHTML=(!e.grupo||!e.distrito)?`<div class="warn">Falta grupo o distrito. <button class="ghost" type="button" onclick="go('coord','equipos')"><b>Completar</b></button></div>`:"";nvRival()}
 function rivalSel(){const v=$("nvRiv").value;return v==="otro"?null:$("nvRiv")._R[+v]}
 function nvRival(){$("nvOtroBox").classList.toggle("hide",$("nvRiv").value!=="otro");nvLugar()}
 function nvLugar(){const e=miEq(),r=rivalSel();const v=ROL==="local"?e.campo:r?.campo;if(v&&!$("nvIns").dataset.pegado)$("nvIns").value=v}
@@ -454,24 +527,23 @@ function pegar(){const t=$("nvPaste").value;if(!t.trim())return;const ok=[];
     if(!otro&&mio){const s=t.replace(/\d{1,2}\/\d{1,2}\/\d{4}/,"").replace(/\b\d{1,2}[:.]\d{2}\b/,"");const sc=s.search(/\d+\s*-\s*\d+/);if(sc>0){const antes=s.slice(0,sc).replace(new RegExp(mio.e.nombre.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"").trim();if(antes)otro=antes}}
     if(otro){$("nvRiv").value="otro";nvRival();$("nvOtro").value=otro.toUpperCase();ok.push("rival (sin cuenta en la app)")}}
   if(lug){$("nvIns").value=lug;$("nvIns").dataset.pegado="1";ok.push("lugar")}
-  $("nvPasteMsg").innerHTML=ok.length?`<div class="ok">Rellenado: ${esc(ok.join(", "))}. Revisa y elige el motivo.</div>`:`<div class="warn">No he reconocido el formato. Rellena los campos a mano.</div>`}
+  $("nvPasteMsg").innerHTML=ok.length?`<div class="ok">Rellenado: ${esc(ok.join(", "))}.</div>`:`<div class="warn">Formato no reconocido.</div>`}
 async function crear(b){const g=id=>$(id).value.trim();const e=miEq(),r=rivalSel();
   const rivalNom=r?r.nombre:g("nvOtro").toUpperCase();
   const d={competicion:competicion(),temporada:temporada(),deporte:e.deporte,categoria:e.categoria,genero:e.genero,distrito:e.distrito||"",grupo:e.grupo||"",jornada:g("nvJor"),
     fecha:g("nvFec"),hora:g("nvHor"),local:ROL==="local"?e.nombre:rivalNom,visitante:ROL==="local"?rivalNom:e.nombre,lugar:g("nvIns"),propone:ROL,rival_id:r?r.uid:"",
-    motivo:g("nvMot"),aviso_aemet:g("nvMot")==="meteo"?g("nvAem"):"",justificacion:g("nvJus"),jugadores:g("nvJug"),propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
-  const er=[];if(!rivalNom)er.push("Indica el rival.");if(!d.fecha||!d.hora)er.push("Falta fecha u hora.");if(!d.lugar)er.push("Falta el lugar.");
-  if(d.justificacion.length<10)er.push("Explica brevemente el motivo.");if(d.propuesta==="fecha"&&(!d.nueva_fecha||!d.nueva_hora))er.push("Indica la nueva fecha y hora.");
+    motivo:MOT,aviso_aemet:MOT==="meteo"?(AEM||"Sin aviso (previsión)"):"",justificacion:g("nvJus"),jugadores:g("nvJug"),propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
+  const er=[];if(!MOT)er.push("Elige el motivo.");if(!rivalNom)er.push("Indica el rival.");if(!d.fecha||!d.hora)er.push("Falta fecha u hora.");if(!d.lugar)er.push("Falta el lugar.");
+  if(d.justificacion.length<10)er.push("Añade una explicación breve.");if(d.propuesta==="fecha"&&(!d.nueva_fecha||!d.nueva_hora))er.push("Indica la nueva fecha y hora.");
   if(!$("nvDecl").checked)er.push("Marca la declaración.");
   if(er.length)return fail("nvMsg",new Error(er.join(" ")));
   try{d.foto=await readImg($("nvFoto").files[0]);const j=await api("crear",{datos:d},b);
     const app=location.origin+location.pathname;
     const msg=`Hola${j.rivalNombre?" "+j.rivalNombre.split(" ")[0]:""}. Soy ${SES.perfil.nombre} (${e.nombre}). Propongo suspender ${d.local} – ${d.visitante} del ${fd(d.fecha,d.hora)} por: ${MOTIVOS[d.motivo]}. ${j.rivalEncontrado?"La tienes en Pendientes":"Entra con el código "+j.codigo}: ${app}`;
     const tel=j.rivalTel||(r&&r.tel)||"";const h=(new Date(d.fecha+"T"+d.hora)-Date.now())/36e5;
-    $("app").innerHTML=`<div class="card"><div class="ok">Propuesta enviada · <span class="code">${esc(j.codigo)}</span></div>
-    ${j.rivalEncontrado?`<p><b>${esc(j.rivalNombre)}</b> la tiene ya en su app y ha recibido un correo. Avísale por WhatsApp para que la vea antes:</p>`:`<div class="warn">El rival no tiene coordinador en la app. Envíale el mensaje con el código por WhatsApp.</div>`}
-    ${h<(DATA.config.antelacion||3)?`<div class="warn">Faltan menos de ${DATA.config.antelacion||3} h: mejor llama.</div>`:""}
-    <div class="row">${waBtn(tel,msg,tel?"WhatsApp a "+(j.rivalNombre||"rival").split(" ")[0]:"Enviar por WhatsApp")}${tel?`<a href="tel:${esc(tel)}"><button class="s" type="button">Llamar</button></a>`:""}<button class="s" onclick="go('coord','mios')">Mis acuerdos</button></div></div>`}
+    $("app").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px;line-height:1;color:var(--grn)">✓</div><h2 style="margin:6px 0">Propuesta enviada</h2><span class="code">${esc(j.codigo)}</span>
+    <p class="note">${j.rivalEncontrado?"Ya la tiene "+esc(j.rivalNombre)+" en su app.":"El rival no usa la app: mándale el código."}${h<(DATA.config.antelacion||3)?" Queda poco: mejor llama.":""}</p>
+    <div class="bigbtns">${waBtn(tel,msg,"WhatsApp").replace('class="wa s"','class="wa full" style="min-height:56px"')}${tel?`<a href="tel:${esc(tel)}"><button class="full" style="min-height:56px" type="button">Llamar</button></a>`:`<button class="full" style="min-height:56px" onclick="go('coord','inicio')">Inicio</button>`}</div></div>`}
   catch(x){fail("nvMsg",x)}}
 
 /* ===== Lista y detalle ===== */
@@ -479,22 +551,17 @@ function item(a){const h=hTo(a);const cls=h<0||["rechazado","retirado","cerrado"
   return`<div class="item ${cls}" role="button" tabindex="0" onclick="openDetail('${esc(a.id)}')" onkeydown="if(event.key==='Enter')openDetail('${esc(a.id)}')">
   <div class="sb"><div class="t">${esc(a.local)} <i>vs</i> ${esc(a.visitante)}</div>${chip(a.estado,a)}</div>
   <div class="m">${esc(fd(a.fecha,a.hora))} · ${esc(a.lugar)}</div>
-  <div class="m">${esc(liga(a))} · ${esc(a.motivoTxt)}</div></div>`}
+  <div class="m">${esc(MOT_CORTO[a.motivo]||a.motivoTxt)}${a.aviso_aemet&&!/Sin aviso/i.test(a.aviso_aemet)?" "+esc(a.aviso_aemet):""} · ${esc(a.grupo||"")}</div></div>`}
 async function openDetail(id){const a=DATA.acuerdos.find(x=>x.id===id);if(!a)return;const r=SES.perfil.rol;let acc="";
   const otro=r==="coord"?(a.soyProponente?a.rival:a.proponente):null;
-  if(r==="coord"&&a.estado==="propuesto"&&!a.soyProponente)acc=`<div class="card" style="background:var(--bluS);border-color:#C9D8F0"><h2>Tu respuesta</h2>
-   <label for="rsTxt">Comentario (obligatorio si rechazas)</label><textarea id="rsTxt" style="min-height:60px"></textarea>
-   <label for="rsJug">Jugadores convocados de tu equipo</label><input id="rsJug" type="number" min="0" inputmode="numeric" value="10">
-   <label class="chk"><input type="checkbox" id="rsOk"><span>Acepto suspender el partido. Mi equipo no se desplazará.</span></label>
-   <div id="rsErr"></div><div class="row"><button class="p" onclick="responder('${esc(a.id)}',true,this)">Aceptar</button><button class="d" onclick="responder('${esc(a.id)}',false,this)">Rechazar</button></div></div>`;
+  if(r==="coord"&&a.estado==="propuesto"&&!a.soyProponente)acc=`<div class="bigbtns" style="margin-bottom:10px"><button class="ok2" onclick="responder('${esc(a.id)}',true,this)">Aceptar</button><button class="d" onclick="responder('${esc(a.id)}',false,this)">Rechazar</button></div>
+   <textarea id="rsTxt" aria-label="Comentario" style="min-height:48px" placeholder="Comentario (obligatorio si rechazas)"></textarea><input id="rsJug" type="hidden" value="10"><div id="rsErr"></div>`;
   if(r==="coord"&&a.estado==="propuesto"&&a.soyProponente)acc=`<div class="row" style="margin-bottom:10px"><button class="s d" onclick="retirar('${esc(a.id)}')">Retirar propuesta</button></div>`;
-  if(r==="arb"&&a.estado==="aceptado")acc=`<div class="card" style="background:var(--grnS);border-color:#BEE3CD"><h2>Conformidad del árbitro</h2>
-   <label for="arNom">Nombre y apellidos</label><input id="arNom" value="${esc(SES.perfil.nombre||"")}" ${SES.perfil.nombre?"readonly":""}>
-   <label>DNI (el de tu acceso)</label><input value="${esc(SES.perfil.dni)}" readonly>
-   <label for="arObs">Observaciones</label><textarea id="arObs" style="min-height:56px"></textarea>
-   <label class="chk"><input type="checkbox" id="arOk"><span>Soy el árbitro designado y doy conformidad. No me desplazaré.</span></label>
-   <div id="arErr"></div><button class="p full" onclick="firmar('${esc(a.id)}',this)">Firmar conformidad</button></div>`;
-  if(r==="arb"&&a.estado==="propuesto")acc=`<div class="warn">Aún sin acuerdo. Si el rival no acepta, se juega.</div>`;
+  if(r==="arb"&&a.estado==="aceptado")acc=`<div class="card" style="background:var(--grnS);border-color:#BEE3CD">
+   <input id="arNom" aria-label="Nombre y apellidos" placeholder="Nombre y apellidos" value="${esc(SES.perfil.nombre||"")}" ${SES.perfil.nombre?"readonly":""}>
+   <p class="note" style="margin:6px 0 10px">DNI ${esc(SES.perfil.dni)} · árbitro designado</p><input id="arObs" type="hidden">
+   <div id="arErr"></div><button class="ok2 full" style="min-height:56px;font-size:17px" onclick="firmar('${esc(a.id)}',this)">Firmar: no me desplazo</button></div>`;
+  if(r==="arb"&&a.estado==="propuesto")acc=`<div class="warn">Sin acuerdo aún: se juega.</div>`;
   const J=(+a.jug_local||0)+(+a.jug_visitante||0);
   $("modalBox").innerHTML=`<div class="sb" style="margin-bottom:8px"><span class="code">${esc(a.codigo)}</span>${chip(a.estado,a)}</div>
   <h2 style="margin:0 0 4px;font-size:18px;color:var(--navy);overflow-wrap:anywhere">${esc(a.local)} <span style="color:var(--mut);font-weight:500">vs</span> ${esc(a.visitante)}</h2>
@@ -502,37 +569,38 @@ async function openDetail(id){const a=DATA.acuerdos.find(x=>x.id===id);if(!a)ret
   ${otro&&otro.tel?`<div class="row" style="margin-bottom:12px">${waBtn(otro.tel,`Hola ${otro.nombre.split(" ")[0]}, sobre el partido ${a.local} – ${a.visitante} (${fd(a.fecha,a.hora)}), código ${a.codigo}: `,"WhatsApp a "+otro.nombre.split(" ")[0])}<a href="tel:${esc(otro.tel)}"><button class="s" type="button">Llamar</button></a></div>`:""}
   ${acc}
   <div class="card"><dl class="kv"><dt>Partido</dt><dd>${esc(fd(a.fecha,a.hora))}${a.jornada?" · Jornada "+esc(a.jornada):""}</dd><dt>Lugar</dt><dd>${esc(a.lugar)}</dd>
-  <dt>Motivo</dt><dd>${esc(a.motivoTxt)}${a.aviso_aemet?" · AEMET "+esc(a.aviso_aemet):""}</dd><dt>Explicación</dt><dd style="font-weight:400;white-space:pre-wrap">${esc(a.justificacion)}</dd>
+  <dt>Motivo</dt><dd>${esc(MOT_CORTO[a.motivo]||a.motivoTxt)}${a.aviso_aemet&&!/SIN AVISO/i.test(a.aviso_aemet)?" · "+esc(a.aviso_aemet):""}</dd><dt>Explicación</dt><dd style="font-weight:400;white-space:pre-wrap">${esc(a.justificacion)}</dd>
   <dt>Propone</dt><dd>${a.propone==="local"?"Local":"Visitante"} · ${esc(a.proponente.nombre)}</dd>${a.rival.nombre?`<dt>Rival</dt><dd>${esc(a.rival.nombre)}${a.respuesta?`<br><span class="note">${esc(a.respuesta)}</span>`:""}</dd>`:""}
   <dt>Propuesta</dt><dd>${a.propuesta==="fecha"?`Aplazar al ${esc(fd(a.nueva_fecha,a.nueva_hora))}`:"Aplazar; fecha la fija el IMD"}</dd>
   ${a.arbitro_nombre?`<dt>Árbitro</dt><dd>${esc(a.arbitro_nombre)} · ${esc(a.arbitro_dni)}<br><span class="note">${esc(fdt(a.arbitro_firma))}</span></dd>`:""}</dl>
   ${a.tieneFoto?`<div id="foto" style="margin-top:10px"><button class="s" onclick="verFoto('${esc(a.id)}',this)">Ver foto</button></div>`:""}
-  ${J?`<p class="note" style="margin:10px 0 0">Evita el desplazamiento de ${J} jugadores${a.arbitro_nombre?", 1 árbitro":""} y sus entrenadores.</p>`:""}</div>
+</div>
   <details><summary>Historial</summary><div class="tl" id="hist"><div>Cargando…</div></div></details>
   <div class="row end noprint" style="margin-top:12px"><button onclick="verActa('${esc(a.id)}')">Acta</button><button class="p" onclick="closeModal()">Cerrar</button></div>`;
   $("modal").classList.remove("hide");
   try{const j=await api("historial",{id});$("hist").innerHTML=j.historial.map(h=>`<div>${esc(h.texto)}<small>${esc(h.quien)} · ${esc(fdt(h.fecha))}</small></div>`).join("")||"<div>Sin registros</div>";a._hist=j.historial}catch(e){$("hist").innerHTML=`<div>${esc(e.message)}</div>`}}
 async function verFoto(id,b){try{const j=await api("foto",{id},b);$("foto").innerHTML=j.foto&&j.foto.startsWith("data:image/")?`<img class="ev" src="${j.foto}" alt="Foto justificativa">`:`<p class="note">Foto ya eliminada.</p>`}catch(e){toast(e.message)}}
 function closeModal(stay){$("modal").classList.add("hide");if(!stay)render()}
+function confirmar(b,txt){if(b.dataset.ok)return true;b.dataset.ok="1";b.dataset.t=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=b.dataset.t}},4000);return false}
 async function responder(id,ok,b){const txt=$("rsTxt").value.trim();
-  if(ok&&!$("rsOk").checked)return fail("rsErr",new Error("Marca la casilla de aceptación."));
+  if(ok&&!confirmar(b,"Pulsa para confirmar"))return;
   if(!ok&&txt.length<5)return fail("rsErr",new Error("Indica el motivo del rechazo."));
   try{await api("responder",{id,aceptar:ok,texto:txt,jugadores:$("rsJug").value},b);closeModal();toast(ok?"Aceptado. Los árbitros ya lo ven.":"Rechazado. El partido se juega.")}catch(e){fail("rsErr",e)}}
 function retirar(id){$("modalBox").insertAdjacentHTML("afterbegin",`<div class="warn">¿Retirar la propuesta? El partido se jugará. <button class="s d" id="cfRok">Sí, retirar</button></div>`);
   $("cfRok").onclick=async()=>{try{await api("retirar",{id},$("cfRok"));closeModal();toast("Propuesta retirada")}catch(e){toast(e.message)}}}
 async function firmar(id,b){const n=$("arNom").value.trim();
   if(n.length<5)return fail("arErr",new Error("Nombre y apellidos completos."));
-  if(!$("arOk").checked)return fail("arErr",new Error("Marca la casilla de conformidad."));
+  if(!confirmar(b,"Pulsa para confirmar"))return;
   try{await api("firmarArb",{id,nombre:n,obs:$("arObs").value},b);closeModal();toast("Conformidad firmada")}catch(e){fail("arErr",e)}}
 
 /* ===== Árbitros ===== */
 function vArb(){const tab=VIEW.tab||"alertas";const A=DATA.acuerdos;
   const ac=A.filter(a=>a.estado==="aceptado").sort((x,y)=>mt(x)-mt(y));const neg=A.filter(a=>a.estado==="propuesto").sort((x,y)=>mt(x)-mt(y));
   let body="";
-  if(tab==="alertas")body=`<p class="note">Acordados por los dos equipos. Si eres el árbitro designado, firma y no te desplaces.</p>`+(ac.length?ac.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Nada pendiente de tu conformidad.</p></div>`)
+  if(tab==="alertas")body=(ac.length?`<h3 class="note" style="margin:4px 0 8px">ACORDADOS · FALTA TU FIRMA</h3>`+ac.map(item).join(""):`<div class="card" style="text-align:center"><p class="note" style="margin:0">Nada pendiente. Si tu partido no está aquí, se juega.</p></div>`)
     +(neg.length?`<h3 class="note" style="margin:18px 0 8px">EN NEGOCIACIÓN · de momento se juega</h3>`+neg.map(item).join(""):"");
   if(tab==="ligas"){afterFns.push(filtrar);body=filtros(false)}
-  return`<div class="tabs"><button class="${tab==="alertas"?"on":""}" onclick="go('arb','alertas')">Alertas${ac.length?`<span class="badge">${ac.length}</span>`:""}</button><button class="${tab==="ligas"?"on":""}" onclick="go('arb','ligas')">Por liga</button></div>${body}`}
+  return body}
 function filtros(conEstado){const f=VIEW.f;return`<div class="card"><div class="g2">
   <div><label for="fDep">Deporte</label><select id="fDep" onchange="filtrar()"><option value="">Todos</option>${opts(DEPORTES,f.dep)}</select></div>
   <div><label for="fCat">Categoría</label><select id="fCat" onchange="filtrar()"><option value="">Todas</option>${opts(CATEGORIAS,f.cat)}</select></div>
@@ -554,7 +622,7 @@ function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DAT
   <div class="row" style="margin-bottom:10px"><button class="s" onclick="exportCSV()">Exportar CSV (Excel)</button></div>`+filtros(true)}
   if(tab==="coords"){afterFns.push(cargarCoords);body=`<div id="coordList"><div class="card"><p class="note">Cargando…</p></div></div>`}
   if(tab==="accesos"){afterFns.push(cargarAccesos);body=`<div id="accList"><div class="card"><p class="note">Cargando…</p></div></div>`}
-  const tabs=r==="gestor"?`<div class="tabs"><button class="${tab==="panel"?"on":""}" onclick="go('gestor','panel')">Acuerdos</button><button class="${tab==="coords"?"on":""}" onclick="go('gestor','coords')">Coordinadores</button><button class="${tab==="accesos"?"on":""}" onclick="go('gestor','accesos')">Accesos árbitros</button></div>`:"";
+  const tabs="";
   return tabs+body}
 async function cargarCoords(){try{const j=await api("gestorCoordinadores");const L=j.coordinadores;const pend=L.filter(u=>u.estado==="pendiente"),eqP=L.filter(u=>u.estado==="activo"&&u.equipos.some(e=>e.estado==="pendiente")),resto=L.filter(u=>u.estado!=="pendiente"&&!eqP.includes(u));
   const card=u=>`<div class="card"><div class="sb"><b style="color:var(--navy)">${esc(u.nombre)}</b><span class="chip ${u.estado==="activo"?"st-cerrado":u.estado==="pendiente"?"st-propuesto":"st-rechazado"}">${esc(u.estado)}</span></div>
@@ -592,6 +660,7 @@ function verActa(id){const a=DATA.acuerdos.find(x=>x.id===id);const ac=(a._hist|
   $("modal").classList.remove("hide")}
 
 $("anio").textContent=new Date().getFullYear();
+if(MOSTRAR_LOGO_IMD)$("colab").innerHTML=`<div class="note">En colaboración con</div><div class="colab"><img src="icons/logo-imd.jpg" alt="Instituto Municipal de Deportes de Sevilla"></div>`;
 $("ver").textContent="App v"+APP_VERSION+" · GS …";
 fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"info"})}).then(r=>r.json()).then(j=>{$("ver").textContent="App v"+APP_VERSION+" · GS v"+(j.ok&&j.version?j.version:"anterior a 5.0")}).catch(()=>{$("ver").textContent="App v"+APP_VERSION+" · GS sin conexión"});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

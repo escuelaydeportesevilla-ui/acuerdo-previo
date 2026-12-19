@@ -289,13 +289,13 @@ footer a{color:var(--navy)}
 <main class="wrap" id="app"></main>
 <footer>
   <div id="colab"></div>
-  <a href="https://imd.sevilla.org/programas-deportivos/juegos-deportivos-municipales" target="_blank" rel="noopener">Calendarios y resultados JJDDMM · IMD</a><br>© <span id="anio"></span> App propiedad de <b>Escuela &amp; Deporte</b>
+  <a href="https://imd.sevilla.org/apps/jjddmm_resultados/" target="_blank" rel="noopener">Calendarios y resultados JJDDMM · IMD</a><br>© <span id="anio"></span> App propiedad de <b>Escuela &amp; Deporte</b>
   <div class="ver"><button class="ghost s" style="font-size:12px;padding:0 4px" onclick="go('login','gestor')">Gestión</button> · <span id="ver"></span></div>
 </footer>
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.1";
+const APP_VERSION = "9.2";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -572,7 +572,7 @@ let ROL="",MOT="",AEM="",RIVS=[],FILA=null;
 function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;window._RSUG=[];
   return`<div class="card"><h2 style="margin:0 0 4px">Proponer suspensión</h2>
 <div class="paso"><span class="n">1</span><b>Pega la línea de tu partido</b></div>
-<p class="note" style="margin:0 0 6px">Cópiala de la Consulta de Calendarios del IMD (fecha, hora, equipos y lugar).</p>
+<p class="note" style="margin:0 0 6px">Cópiala de la <a href="https://imd.sevilla.org/apps/jjddmm_resultados/" target="_blank" rel="noopener"><b>consulta de calendarios del IMD</b></a> (fecha, hora, equipos y lugar).</p>
 <textarea id="nvPaste" style="min-height:70px" aria-label="Línea del calendario" placeholder="19/12/2026 17:30 FUTSAL RC LABRADORES ALEVIN B GIRALDA SUR FUTSAL 0-0 CLUB REAL CIRCULO…" oninput="clearTimeout(window._pt);window._pt=setTimeout(leerFila,350)"></textarea>
 <div id="nvPartido"></div>
 <div id="paso2" class="hide"><div class="paso"><span class="n">2</span><b>Coordinador del equipo rival</b></div>

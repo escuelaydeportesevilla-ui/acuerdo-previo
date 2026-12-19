@@ -186,6 +186,17 @@ button.ok2{background:var(--grn);border-color:var(--grn);color:#fff}
 #splash .bar{width:180px;height:4px;border-radius:4px;background:#EFE7D6;overflow:hidden;margin:18px auto 8px}
 #splash .bar i{display:block;height:100%;width:0;background:var(--ora);animation:carga 5s linear forwards}
 @keyframes carga{to{width:100%}}
+.hm{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 86px);padding-bottom:6px}
+.hm .hero{margin:-12px -12px 0;padding:16px 16px 14px;flex:none}
+.hm .hero h2{font-size:24px;margin:0 0 4px;max-width:none}
+.hm .hero p{font-size:14px}
+.hm .hero .rain{width:110px}
+.hm .tiles{flex:1;margin:0;grid-auto-rows:1fr;gap:8px}
+.hm .tile{min-height:0;padding:10px 12px;gap:4px;justify-content:center}
+.hm .tile svg{width:26px;height:26px}
+.hm .tile b{font-size:15px}.hm .tile span{font-size:12px}
+.hm .tile.main{padding:12px 16px;justify-content:flex-start}
+.hm .install{margin:0}
 footer{color:var(--mut);font-size:12.5px;text-align:center;padding:14px 14px calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 footer img{width:170px;max-width:60%;height:auto;display:block;margin:0 auto 6px}
 footer a{color:var(--navy)}
@@ -217,7 +228,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "6.2";
+const APP_VERSION = "6.3";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -347,21 +358,19 @@ const ICO={
  inst:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18.5h4"/></svg>'};
 const RAIN=`<svg class="rain" viewBox="0 0 150 300" aria-hidden="true">${Array.from({length:18},(_,i)=>{const x=10+(i*37)%140,y=(i*53)%280;return`<path d="M${x} ${y}c-6 9-9 14-9 18a9 9 0 0 0 18 0c0-4-3-9-9-18z" fill="#fff"/>`}).join("")}</svg>`;
 function tile(ic,t,sub,act,cls=""){return`<button class="tile ${cls}" onclick="${act}">${ICO[ic]}<div><b>${t}</b><span style="display:block">${sub}</span></div></button>`}
-function vHome(){return`<section class="hero">${RAIN}
-<img class="ic" src="icons/icon-192.png" alt="">
+function vHome(){return`<div class="hm"><section class="hero">${RAIN}
 <h2>Que nadie se desplace en balde</h2>
-<p>Lluvia o imprevisto: acordad la suspensión antes de salir.</p>
-<button class="cta" onclick="go('login','coord')">Entrar como coordinador/a</button></section>
+<p>Lluvia o imprevisto: acordad la suspensión antes de salir.</p></section>
 ${vInstall()}
 <div class="tiles">
 ${tile("alta","Solicitar acceso","Para coordinadores","go('registro')","main")}
 ${tile("coord","Coordinadores","Proponer o aceptar","go('login','coord')")}
-${tile("arb","Árbitros","Alertas y conformidad","go('login','arb')")}
-${tile("imd","IMD","Consulta y exportación","go('login','imd')")}
-${tile("como","Cómo funciona","4 pasos y dudas","go('info','como')")}
-${tile("norma","Normativa","Arts. 19, 37, 42 y 51","go('info','norma')")}
-${!standalone()&&!INSTALL&&!isIOS()?tile("inst","Instalar app","Desde el menú del navegador","go('info','instalar')"):""}
-</div>`}
+${tile("arb","Árbitros","Alertas y firma","go('login','arb')")}
+${tile("imd","IMD","Consulta","go('login','imd')")}
+${tile("como","Cómo funciona","4 pasos","go('info','como')")}
+${tile("norma","Normativa","Arts. 19, 37, 42, 51","go('info','norma')")}
+${!standalone()&&!INSTALL&&!isIOS()?tile("inst","Instalar app","En tu móvil","go('info','instalar')"):tile("como","Ayuda","Dudas frecuentes","go('info','como')")}
+</div></div>`}
 function vInfo(){const t=VIEW.tab;const back=`<button class="s" onclick="go(SES?SES.perfil.rol:'home')">← Volver</button>`;
  if(t==="como")return`<div class="card"><h2>Cómo funciona</h2><ol class="steps">
  <li><b>El equipo afectado propone</b>Elige el partido (o pega la fila del calendario del IMD), el motivo y, si quiere, una foto.</li>

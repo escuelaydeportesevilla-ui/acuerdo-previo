@@ -294,7 +294,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "8.2";
+const APP_VERSION = "8.3";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -580,7 +580,8 @@ function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;
 <textarea id="nvPaste" style="min-height:70px" aria-label="Línea del calendario" placeholder="19/12/2026 17:30 FUTSAL RC LABRADORES ALEVIN B GIRALDA SUR FUTSAL 0-0 CLUB REAL CIRCULO…" oninput="clearTimeout(window._pt);window._pt=setTimeout(leerFila,350)"></textarea>
 <div id="nvPartido"></div>
 <div id="paso2" class="hide"><div class="paso"><span class="n">2</span><b>Coordinador del equipo rival</b></div>
-<p class="note" style="margin:0 0 6px">Su nombre y teléfono figuran en «Datos de los equipos» del calendario del IMD.</p><div id="nvSug"></div>
+<div class="paste" style="margin-bottom:8px"><label for="nvDatos" style="margin-top:0;color:#6E3D00">Lo más fácil: pega su fila de «Datos de los equipos» del calendario</label>
+<input id="nvDatos" class="nm" autocomplete="off" placeholder="GIRALDA SUR FUTSAL  SANCHEZ EZEQUIEL  667339256" oninput="clearTimeout(window._pd);window._pd=setTimeout(leerDatos,300)"><div id="nvDatosMsg"></div></div><div id="nvSug"></div>
 <div class="ac" style="margin-top:8px"><input id="nvCoQ" class="nm" autocomplete="off" placeholder="Buscar: apellidos, club, equipo o teléfono" oninput="buscaCo()" onfocus="buscaCo()" onblur="setTimeout(()=>$('nvCoRes')&&$('nvCoRes').classList.add('hide'),200)"><div id="nvCoRes" class="acres hide"></div></div></div>
 <div id="paso3" class="hide"><div class="paso"><span class="n">3</span><b>Motivo</b></div>
 <div class="chips" id="mots">${Object.keys(MOTIVOS).map(k=>`<button type="button" class="chipb" data-m="${k}" onclick="selMot('${k}')">${ICO["m_"+k]}${MOT_CORTO[k]}</button>`).join("")}</div>
@@ -637,6 +638,12 @@ function sugerirCo(){const rvN=ROL==="local"?FILA.visitante:FILA.local;const rv=
     return{u,p,why}}).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,4);
   if(!RIVS.length){const ex=L.filter(x=>x.p===100);if(ex.length)RIVS=ex.map(x=>x.u).slice(0,3)}
   window._SUG=L;pintaCo()}
+function leerDatos(){const t=$("nvDatos").value;const m=$("nvDatosMsg");if(!t.trim()){m.innerHTML="";return}
+  const tel=(t.match(/(?:\+?34)?\s*([6789]\d{2}\s?\d{3}\s?\d{3})/)||[])[1];const tn=tel?tel.replace(/\D/g,""):"";
+  const u=tn&&(DIR||[]).find(x=>!x.yo&&String(x.tel||"").replace(/\D/g,"").endsWith(tn));
+  if(u){RIVS=[u];pintaCo();m.innerHTML=`<div class="ok">Encontrado por su teléfono: <b>${esc(u.nombre)}</b></div>`}
+  else if(tn){const nom=t.replace(tel,"").trim();m.innerHTML=`<div class="warn">El teléfono ${esc(tn)} no está dado de alta en la app. ${telWa(tn)?`<a href="${esc(waUrl(tn,`Hola. Soy ${SES.perfil.nombre}. Quiero proponerte suspender nuestro partido${FILA?" del "+fd(FILA.fecha,FILA.hora):""}. Date de alta en Acuerdo Previo, es un minuto: ${location.origin+location.pathname}`))}" target="_blank" rel="noopener"><b>Invítale por WhatsApp</b></a>`:""}</div>`}
+  else m.innerHTML=`<div class="warn">No veo un teléfono en lo pegado.</div>`}
 function buscaCo(){const box=$("nvCoRes");const toks=String($("nvCoQ").value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
   const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return false;const hay=norm(u.nombre+" "+u.entidad+" "+u.equipos.map(e=>e.nombre).join(" ")+" "+(u.deportes||[]).join(" ")+" "+(u.categorias||[]).join(" "))+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))}).slice(0,8);
   box.innerHTML=(toks.length?L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="addCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.entidad)} · ${esc(u.tel)}${(u.categorias||[]).length?" · "+esc(u.categorias.join(", ")):""}</span></button>`).join(""):"")

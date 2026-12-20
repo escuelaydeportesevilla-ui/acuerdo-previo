@@ -295,7 +295,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.2";
+const APP_VERSION = "9.3";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -308,6 +308,7 @@ const MOTIVOS={meteo:"Aviso o amenaza meteorológica (AEMET)",lluvia:"Lluvia que
 const MOT_CORTO={meteo:"Aviso AEMET",lluvia:"Lluvia",terreno:"Pista no apta",cierre:"Instalación cerrada",urgencia:"Urgencia",otra:"Otra causa"};
 const ESTADOS={propuesto:"Pendiente del rival",aceptado:"Acordado · falta árbitro",cerrado:"Suspendido · nadie se desplaza",rechazado:"Rechazada · se juega",retirado:"Anulada · se juega"};
 
+let DEP="";try{DEP=localStorage.getItem("ap_dep")||""}catch(e){}
 let SES=null;try{SES=JSON.parse(localStorage.getItem("ap_ses")||"null")}catch(e){}
 let DATA={acuerdos:[],config:{antelacion:3}};let DIR=null;
 let VIEW={v:"home",tab:null,f:{}};
@@ -370,7 +371,7 @@ async function render(){
   const r=SES?.perfil?.rol;
   $("hdrSub").textContent=r==="coord"?SES.perfil.nombre:r==="arb"?"Árbitro · "+(SES.perfil.nombre||SES.perfil.dni):r==="imd"?"IMD · consulta":r==="gestor"?"Gestión":"Juegos Deportivos Municipales · Sevilla";
   if(VIEW.v==="info"){$("app").innerHTML=vInfo();pintaNav();return}
-  if(!SES){$("app").innerHTML=VIEW.v==="recuperar"?vRecuperar():VIEW.v==="registro"?vRegistro():VIEW.v==="login"?vLogin():vHome();afterRender();encaja();return}
+  if(!SES){pintaNav();$("app").innerHTML=VIEW.v==="recuperar"?vRecuperar():VIEW.v==="registro"?vRegistro():VIEW.v==="login"?vLogin():vHome();afterRender();encaja();return}
   if(VIEW.v==="home"||VIEW.v==="login")VIEW.v=r;
   $("app").innerHTML=`<div class="card"><p class="note">Cargando…</p></div>`;
   try{if(r==="coord"){const[,pf]=await Promise.all([cargar(),api("perfil")]);setSes(Object.assign(SES,{perfil:pf.perfil}));await cargarDir()}else await cargar()}catch(e){if(/no encontrad|no est[aá] activ|sesi[oó]n|caducad|baja|denegad/i.test(e.message)){setSes(null);DIR=null;go("home");toast("Tu sesión ya no es válida. Vuelve a entrar.");return}
@@ -572,20 +573,20 @@ let ROL="",MOT="",AEM="",RIVS=[],FILA=null;
 function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;window._RSUG=[];
   return`<div class="card"><h2 style="margin:0 0 4px">Proponer suspensión</h2>
 <div class="paso"><span class="n">1</span><b>Pega la línea de tu partido</b></div>
-<p class="note" style="margin:0 0 6px">Cópiala de la <a href="https://imd.sevilla.org/apps/jjddmm_resultados/" target="_blank" rel="noopener"><b>consulta de calendarios del IMD</b></a> (fecha, hora, equipos y lugar).</p>
+<p class="note" style="margin:0 0 6px">Abre la <a href="https://imd.sevilla.org/apps/jjddmm_resultados/" onclick="try{sessionStorage.setItem('ap_volver',Date.now())}catch(e){}"><b>consulta de calendarios del IMD</b></a>, copia la fila del partido y vuelve atrás: la app te traerá aquí para pegarla.</p>
 <textarea id="nvPaste" style="min-height:70px" aria-label="Línea del calendario" placeholder="19/12/2026 17:30 FUTSAL RC LABRADORES ALEVIN B GIRALDA SUR FUTSAL 0-0 CLUB REAL CIRCULO…" oninput="clearTimeout(window._pt);window._pt=setTimeout(leerFila,350)"></textarea>
 <div id="nvPartido"></div>
 <div id="paso2" class="hide"><div class="paso"><span class="n">2</span><b>Coordinador del equipo rival</b></div>
 <p class="note" style="margin:0 0 6px">Su nombre y móvil figuran en «Datos de los equipos» del calendario del IMD.</p><div id="nvSug"></div>
-${("contacts" in navigator&&"ContactsManager" in window)?`<button type="button" class="full ib" style="margin-top:8px;min-height:50px" onclick="deContactos()">${ICO.coord}Buscar en mis contactos</button><div id="nvCtMsg"></div>`:""}
+${("contacts" in navigator&&"ContactsManager" in window)?`<button type="button" class="full ib" style="margin-top:8px;min-height:50px" onclick="deContactos()">${ICO.coord}Buscar en mis contactos</button><div id="nvCtMsg"></div>`:`<p class="note" style="margin:8px 0 0">¿Lo tienes en la agenda o en WhatsApp? Copia su número y pégalo en el buscador.</p>`}
 <div class="ac" style="margin-top:8px"><input id="nvCoQ" class="nm" autocomplete="off" placeholder="Buscar por nombre o teléfono" oninput="buscaCo()" onfocus="buscaCo()" onblur="setTimeout(()=>$('nvCoRes')&&$('nvCoRes').classList.add('hide'),200)"><div id="nvCoRes" class="acres hide"></div></div></div>
 <div id="paso3" class="hide"><div class="paso"><span class="n">3</span><b>Motivo</b></div>
 <div class="chips" id="mots">${Object.keys(MOTIVOS).map(k=>`<button type="button" class="chipb" data-m="${k}" onclick="selMot('${k}')">${ICO["m_"+k]}${MOT_CORTO[k]}</button>`).join("")}</div>
 <div id="nvAemetBox" class="hide"><label>Nivel de aviso</label><div class="chips c4" id="aems">${[["","Sin aviso",""],["Amarillo","Amarillo","am"],["Naranja","Naranja","na"],["Rojo","Rojo","ro"]].map(([v,t,c])=>`<button type="button" class="chipb ${c}" data-a="${v}" onclick="selAem('${v}')">${t}</button>`).join("")}</div></div>
 <textarea id="nvJus" aria-label="Explicación" style="margin-top:10px;min-height:56px" placeholder="Explicación breve (opcional)"></textarea>
 <details><summary>Más opciones</summary>
+<label for="nvDis">Distrito IMD</label><select id="nvDis"><option value="">Sin indicar</option>${DISTRITOS.map(d=>`<option>${esc(d)}</option>`).join("")}</select>
 <label for="nvFoto">Foto (se borra a los 10 días)</label><input id="nvFoto" type="file" accept="image/*">
-<div class="g2"><div><label for="nvJor">Jornada</label><input id="nvJor" type="number" min="1" inputmode="numeric"></div><div><label for="nvJug">Jugadores</label><input id="nvJug" type="number" min="0" inputmode="numeric" value="10"></div></div>
 <label class="chk" style="margin-bottom:0"><input type="checkbox" id="nvProp" onchange="$('nvNF').classList.toggle('hide',!this.checked)"><span>Ya tenemos otra fecha</span></label>
 <div id="nvNF" class="hide"><div class="g2"><div><label for="nvNFe">Fecha</label><input id="nvNFe" type="date"></div><div><label for="nvNHo">Hora</label><input id="nvNHo" type="time"></div></div><label for="nvNTe">Lugar</label><input id="nvNTe"></div>
 </details>
@@ -601,7 +602,9 @@ function parseFila(t){const r={fecha:"",hora:"",local:"",visitante:"",lugar:"",j
   const j=t.match(/jornada\s*n?[ºo°.]*\s*(\d+)/i);if(j)r.jornada=j[1];
   const cells=t.split(/\t|\n|\s{2,}/).map(x=>x.trim()).filter(Boolean);
   const di=cells.findIndex(c=>/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(c));
-  if(di>=0&&cells.length>=di+4&&/^\d{1,2}[:.]\d{2}$/.test(cells[di+1])){r.local=cells[di+2];r.visitante=cells[di+3];if(/^\d+\s*-\s*\d+$/.test(cells[di+4]||""))r.lugar=cells[di+5]||""}
+  if(di>=0&&cells.length>=di+4&&/^\d{1,2}[:.]\d{2}$/.test(cells[di+1])){r.local=cells[di+2];r.visitante=cells[di+3];
+    const DIA=/^(LUNES|MARTES|MI[EÉ]RCOLES|JUEVES|VIERNES|S[AÁ]BADO|DOMINGO)$/i,NO=/^(\d+\s*-\s*\d+|-+|pendiente.*|suspendido.*|aplazado.*|\d+)$/i;
+    for(let i=di+4;i<cells.length;i++){const c=cells[i];if(NO.test(c)||DIA.test(c))continue;r.lugar=c;break}}
   if(!r.local&&h){// sin tabuladores: equipos entre la hora y el resultado
     let seg=sinF.slice(sinF.indexOf(h[0])+h[0].length);const sc=seg.search(/\s\d+\s*-\s*\d+(\s|$)/);const eq=(sc>0?seg.slice(0,sc):seg).trim();
     const K=equiposConocidos();let hit=K.find(k=>norm(eq).startsWith(norm(k)));
@@ -622,7 +625,8 @@ function pintaPartido(){const f=FILA;const okk=f.fecha&&f.hora&&f.local&&f.visit
    <label>Local</label><input value="${esc(f.local)}" onchange="FILA.local=this.value.toUpperCase();pintaPartido()">
    <label>Visitante</label><input value="${esc(f.visitante)}" onchange="FILA.visitante=this.value.toUpperCase();pintaPartido()">
    <label>Lugar</label><input value="${esc(f.lugar)}" onchange="FILA.lugar=this.value.toUpperCase();pintaPartido()"></details></div>
-   ${okk?`<label style="margin-top:12px">¿Cuál es tu equipo?</label><div class="seg seg2"><button type="button" class="${ROL==="local"?"on":""}" onclick="ROL='local';pintaPartido()">${esc(f.local)}</button><button type="button" class="${ROL==="visitante"?"on":""}" onclick="ROL='visitante';pintaPartido()">${esc(f.visitante)}</button></div>`:""}`;
+   ${okk?`<label for="nvDep" style="margin-top:12px">Deporte</label><select id="nvDep" onchange="DEP=this.value;try{localStorage.setItem('ap_dep',DEP)}catch(e){}"><option value="">Elige el deporte</option>${DEPORTES.map(d=>`<option ${d===DEP?"selected":""}>${esc(d)}</option>`).join("")}</select>
+   <label style="margin-top:12px">¿Cuál es tu equipo?</label><div class="seg seg2"><button type="button" class="${ROL==="local"?"on":""}" onclick="ROL='local';pintaPartido()">${esc(f.local)}</button><button type="button" class="${ROL==="visitante"?"on":""}" onclick="ROL='visitante';pintaPartido()">${esc(f.visitante)}</button></div>`:""}`;
   const listo=okk&&ROL;["paso2","paso3"].forEach(i=>$(i).classList.toggle("hide",!listo));
   if(listo){const mio=ROL==="local"?f.local:f.visitante;$("nvDeclTxt").textContent=`Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${mio}, inscrito en los JJDDMM, y que la causa es sobrevenida y real.`;
     sugerirCo()}}
@@ -630,7 +634,8 @@ const STOP=new Set(["club","colegio","futsal","futbol","sala","sevilla","escuela
 function claves(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w))}
 function sugerirCo(){pintaCo()}
 function buscaCo(){const box=$("nvCoRes");const toks=String($("nvCoQ").value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
-  const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return false;const hay=norm(u.nombre)+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))}).slice(0,8);
+  const dig=String($("nvCoQ").value).replace(/\D/g,"").replace(/^0034|^34(?=\d{9}$)/,"");
+  const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return false;if(dig.length>=6&&String(u.tel||"").replace(/\D/g,"").includes(dig))return true;const hay=norm(u.nombre)+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))}).slice(0,8);
   box.innerHTML=(toks.length?L.map(u=>`<button type="button" onmousedown="event.preventDefault()" onclick="addCo('${esc(u.id)}')"><b>${esc(u.nombre)}</b><span>${esc(u.tel)}</span></button>`).join(""):"")
     +`<button type="button" class="otro" onmousedown="event.preventDefault()" onclick="invitar()"><b>¿No aparece? Invítale a darse de alta</b><span>Le envías el enlace por WhatsApp</span></button>`;
   box.classList.remove("hide")}
@@ -651,14 +656,14 @@ function invitar(){const rv=FILA?(ROL==="local"?FILA.visitante:FILA.local):"tu e
   location.href=waUrl("",t)}
 async function crear(b){const f=FILA;const er=[];
   if(!f||!f.fecha||!f.hora||!f.local||!f.visitante)er.push("Pega la línea del partido.");if(f&&!ROL)er.push("Indica cuál es tu equipo.");
-  if(!RIVS.length)er.push("Elige al coordinador rival.");if(!MOT)er.push("Elige el motivo.");if(!f?.lugar)er.push("Falta el lugar (corrígelo en «Corregir datos»).");
+  if(!DEP)er.push("Elige el deporte.");if(!RIVS.length)er.push("Elige al coordinador rival.");if(!MOT)er.push("Elige el motivo.");if(!f?.lugar)er.push("Falta el lugar (corrígelo en «Corregir datos»).");
   if(!$("nvDecl").checked)er.push("Marca la declaración responsable.");
   if($("nvProp")?.checked&&(!$("nvNFe").value||!$("nvNHo").value))er.push("Indica la nueva fecha y hora.");
   if(er.length)return fail("nvMsg",new Error(er.join(" ")));
   const mio=ROL==="local"?f.local:f.visitante;const e=(SES.perfil.equipos||[]).find(x=>norm(x.nombre)===norm(mio))||{};const g=id=>$(id).value.trim();
-  const d={fila:f.raw,competicion:competicion(),temporada:temporada(),deporte:e.deporte||"",categoria:e.categoria||"",genero:e.genero||"",distrito:e.distrito||"",grupo:e.grupo||"",jornada:g("nvJor")||f.jornada,
+  const d={fila:f.raw,competicion:competicion(),temporada:temporada(),deporte:DEP,categoria:e.categoria||"",genero:e.genero||"",distrito:g("nvDis"),grupo:e.grupo||"",jornada:f.jornada,
     fecha:f.fecha,hora:f.hora,local:f.local,visitante:f.visitante,lugar:f.lugar,propone:ROL,rival_ids:RIVS.map(x=>x.id),declaracion:true,
-    motivo:MOT,aviso_aemet:MOT==="meteo"?(AEM||"Sin aviso (previsión)"):"",justificacion:g("nvJus"),jugadores:g("nvJug"),propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
+    motivo:MOT,aviso_aemet:MOT==="meteo"?(AEM||"Sin aviso (previsión)"):"",justificacion:g("nvJus"),jugadores:"10",propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
   try{d.foto=await readImg($("nvFoto").files[0]);const j=await api("crear",{datos:d},b);
     const R0=RIVS[0];const msg=`Hola. Soy ${SES.perfil.nombre} (${mio}). Te he enviado en Acuerdo Previo la propuesta para suspender ${f.local} – ${f.visitante} del ${fd(f.fecha,f.hora)} por: ${MOTIVOS[MOT]}. La tienes en Pendientes: ${location.origin+location.pathname}`;
     const h=(new Date(f.fecha+"T"+f.hora)-Date.now())/36e5;
@@ -818,6 +823,7 @@ setTimeout(cierraSplash,5000);
 $("ver").textContent="App v"+APP_VERSION+" · GS …";
 fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"info"})}).then(r=>r.json()).then(j=>{$("ver").textContent="App v"+APP_VERSION+" · GS v"+(j.ok&&j.version?j.version:"anterior a 5.0")}).catch(()=>{$("ver").textContent="App v"+APP_VERSION+" · GS sin conexión"});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+try{const v=+sessionStorage.getItem("ap_volver")||0;sessionStorage.removeItem("ap_volver");if(SES&&SES.perfil&&SES.perfil.rol==="coord"&&Date.now()-v<30*60000){VIEW.v="coord";VIEW.tab="nuevo";cierraSplash()}}catch(e){}
 render();
 </script>
 </body>

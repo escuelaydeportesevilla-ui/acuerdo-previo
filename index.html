@@ -336,7 +336,7 @@ const mt=a=>new Date(a.fecha+"T"+(a.hora||"00:00")).getTime();
 const hTo=a=>(mt(a)-Date.now())/36e5;
 /* Convocados por equipo (máximo en acta) según las circulares JJDDMM 2025-26 del IMD; hockey y pádel: mínimo para jugar */
 const MIN_JUG={"futbol sala":12,"futbol siete":14,"baloncesto":12,"voleibol":14,"hockey sobre patines":4,"hockey linea":4,"padel":6,"tenis":1};
-function minJug(d){return MIN_JUG[norm(d||"").replace(/\s+/g," ").trim()]||0}
+function minJug(d){const k=String(d||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();return MIN_JUG[k]||0}
 const NOTA_MIN="* Dato aproximado, solo estadístico: jugadores convocados por equipo según las circulares 2025-26 del IMD (fútbol sala 12, fútbol siete 14, baloncesto 12, voleibol 14; hockey 4 y pádel 6) por los dos equipos de cada partido suspendido. No es un recuento real.";
 const IMD_CAL="https://imd.sevilla.org/apps/jjddmm_resultados/";
 function meteoHtml(L){L=L||[];if(!L.length)return"";const g=SES?.perfil?.rol==="gestor";

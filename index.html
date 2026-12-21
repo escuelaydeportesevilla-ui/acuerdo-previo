@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "10.1";
+const APP_VERSION = "10.3";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -334,6 +334,10 @@ function fd(f,h){if(!f)return"—";const d=new Date(f+"T"+(h||"00:00"));return d
 function fdt(s){if(!s)return"—";const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
 const mt=a=>new Date(a.fecha+"T"+(a.hora||"00:00")).getTime();
 const hTo=a=>(mt(a)-Date.now())/36e5;
+/* Convocados por equipo (máximo en acta) según las circulares JJDDMM 2025-26 del IMD; hockey y pádel: mínimo para jugar */
+const MIN_JUG={"futbol sala":12,"futbol siete":14,"baloncesto":12,"voleibol":14,"hockey sobre patines":4,"hockey linea":4,"padel":6,"tenis":1};
+function minJug(d){return MIN_JUG[norm(d||"").replace(/\s+/g," ").trim()]||0}
+const NOTA_MIN="* Dato aproximado, solo estadístico: jugadores convocados por equipo según las circulares 2025-26 del IMD (fútbol sala 12, fútbol siete 14, baloncesto 12, voleibol 14; hockey 4 y pádel 6) por los dos equipos de cada partido suspendido. No es un recuento real.";
 const IMD_CAL="https://imd.sevilla.org/apps/jjddmm_resultados/";
 function meteoHtml(L){L=L||[];if(!L.length)return"";const g=SES?.perfil?.rol==="gestor";
   return L.map(m=>`<div class="met ${esc(m.nivel)}"><b>⚠️ ${esc(m.titulo)}</b>${m.texto?`<span>${esc(m.texto)}</span>`:""}<small>Fuente: AEMET. Es informativo: las suspensiones oficiales las publica el IMD en su <a href="${IMD_CAL}" target="_blank" rel="noopener">calendario</a>. Si tu pista no es segura, valora un acuerdo con el rival.</small></div>`).join("")
@@ -790,12 +794,12 @@ function filtrar(){const v=id=>$(id)?.value||"";const f={q:v("fQ"),est:v("fEst")
 
 /* ===== IMD y gestión ===== */
 function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DATA.acuerdos;const n=e=>A.filter(a=>a.estado===e).length;
-  const acd=A.filter(a=>a.estado==="aceptado"||a.estado==="cerrado");const ev=acd.reduce((s,a)=>s+(+a.jug_local||10)+(+a.jug_visitante||10),0);let body="";
+  const acd=A.filter(a=>a.estado==="aceptado"||a.estado==="cerrado");const ev=acd.reduce((s,a)=>s+2*minJug(a.deporte),0);let body="";
   if(tab==="panel"){afterFns.push(filtrar);body=meteoHtml(DATA.meteo)+pistasHtml()+`<div class="kpis">
   <div class="kpi"><b>${n("propuesto")}</b><span>Pendientes del rival</span></div><div class="kpi"><b>${n("aceptado")}</b><span>Falta árbitro</span></div>
   <div class="kpi"><b>${acd.length}</b><span>Suspendidos por acuerdo</span></div><div class="kpi"><b>${n("rechazado")+n("retirado")}</b><span>Se juegan</span></div>
-  <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse (estimación)</span></div><div class="kpi"><b>${acd.length}</b><span>Árbitros sin desplazarse</span></div></div>
-  <p class="note" style="margin:-4px 0 10px">Estimación: se calculan 10 jugadores por equipo en cada partido suspendido por acuerdo. No es un recuento real.</p>
+  <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse*</span></div><div class="kpi"><b>${acd.length}</b><span>Árbitros sin desplazarse</span></div></div>
+  <p class="note" style="margin:-4px 0 10px">${NOTA_MIN}</p>
   ${r==="imd"?`<div class="row" style="margin-bottom:10px"><button class="s" onclick="exportCSV()">Exportar CSV (Excel)</button></div>`:""}`+filtros(true)}
   if(tab==="coords"){afterFns.push(cargarCoords);body=`<div id="coordList"><div class="card"><p class="note">Cargando…</p></div></div>`}
   if(tab==="informe")body=`<div class="card"><h2>${r==="gestor"?"Informe para el IMD":"Informe"}</h2>
@@ -838,10 +842,10 @@ function pintaInforme(){const x=INF;const g=SES.perfil.rol==="gestor";const ff=t
   const tb=(o,n)=>Object.keys(o).length?`<table><tr><th>${n}</th><th style="width:20%">Nº</th></tr>${Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<tr><td>${esc(ESTADOS[k]||k)}</td><td>${o[k]}</td></tr>`).join("")}</table>`:"<p>—</p>";
   $("modalBox").innerHTML=`<div id="printArea" class="acta infm"><h2>INFORME ACUERDO PREVIO · JJDDMM</h2><div class="sub">Periodo: ${ff(x.desde)} – ${ff(x.hasta)}</div>
   ${x.comentario?`<p style="border-left:4px solid #E3A30C;padding:6px 10px;background:#FFF6E5;white-space:pre-wrap">${esc(x.comentario)}</p>`:""}
-  <table><tr><th>Propuestas</th><td>${x.total}</td></tr><tr><th>Suspendidos por acuerdo</th><td>${x.acordados}</td></tr><tr><th>Menores sin desplazarse (estimación)</th><td>${x.menores}</td></tr><tr><th>Árbitros sin desplazarse</th><td>${x.arbitros}</td></tr></table>
+  <table><tr><th>Propuestas</th><td>${x.total}</td></tr><tr><th>Suspendidos por acuerdo</th><td>${x.acordados}</td></tr><tr><th>Menores sin desplazarse*</th><td>${x.menores}</td></tr><tr><th>Árbitros sin desplazarse</th><td>${x.arbitros}</td></tr></table>
   <h3>Estado de las propuestas</h3>${tb(x.estados,"Estado")}<h3>Motivos (acordados)</h3>${tb(x.motivos,"Motivo")}<h3>Por deporte</h3>${tb(x.deportes,"Deporte")}<h3>Por distrito</h3>${tb(x.distritos,"Distrito")}
   <h3>Detalle</h3>${x.lista.length?`<table><tr><th style="width:22%">Código</th><th style="width:auto">Partido</th><th style="width:24%">Estado</th></tr>${x.lista.map(a=>`<tr><td>${esc(a.codigo)}<br><small>${ff(a.fecha)} ${esc(a.hora)}</small></td><td>${esc(a.local)} – ${esc(a.visitante)}<br><small>${esc(a.deporte)} · ${esc(a.lugar)}</small></td><td>${esc(ESTADOS[a.estado]||a.estado)}</td></tr>`).join("")}</table>`:"<p>Sin propuestas en el periodo.</p>"}
-  <div class="foot">Estimación: se calculan 10 jugadores por equipo en cada partido suspendido por acuerdo; no es un recuento real. Generado con Acuerdo Previo · App propiedad de Escuela &amp; Deporte.</div></div>
+  <div class="foot">${NOTA_MIN} Generado con Acuerdo Previo · App propiedad de Escuela &amp; Deporte.</div></div>
   <div id="ifErr2"></div><div class="row end noprint" style="margin-top:12px"><button onclick="closeModal(1)">Cerrar</button><button onclick="window.print()">Descargar PDF</button>${g?`<button class="p" onclick="envInforme(this)">Enviar al IMD</button>`:""}</div>`;
   $("modal").classList.remove("hide")}
 async function envInforme(b){if(!confirmar(b,"Pulsa para confirmar"))return;try{const j=await api("informe",{desde:INF.desde,hasta:INF.hasta,comentario:INF.comentario,enviar:true},b);toast("Informe enviado a "+j.informe.enviadoA)}catch(e){fail("ifErr2",e)}}

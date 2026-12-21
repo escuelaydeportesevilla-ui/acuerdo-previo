@@ -109,6 +109,15 @@ img.ev{max-width:100%;border-radius:9px;border:1px solid var(--line);margin-top:
 @keyframes ld{0%{width:0}100%{width:100%}}
 .dir{padding:10px 0;border-bottom:1px solid var(--line)}
 .dir b{color:var(--navy)}
+ .met{border-radius:14px;padding:12px 14px;margin:0 0 12px;background:#FFF4CF;border:1px solid #EFC24A}
+.met.naranja{background:#FFE4C7;border-color:#EE963A}.met.rojo{background:#FDE0E0;border-color:#E05555}
+.met b{display:block;color:#5A3A00;font-size:14.5px}.met span{display:block;font-size:13px;margin-top:4px}.met small{display:block;font-size:12px;color:#6b5a3a;margin-top:6px}
+.pist{border-left:4px solid var(--gold);padding:8px 0 8px 10px;margin:8px 0}.pist.noapta{border-color:#D64545}.pist.bien{border-color:#1E7A3C;opacity:.75}
+.pist b{color:var(--navy)}.pist small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.pe{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;margin-left:6px;background:#FFF4CF;color:#7A5200}.pe.noapta{background:#FDE0E0;color:#A12B2B}.pe.bien{background:#E3F4EA;color:#1E7A3C}
+.urge{background:#FDE0E0;border:1px solid #E7A1A1;border-radius:12px;padding:10px 12px;margin:0 0 10px;color:#7A1F1F;font-weight:600}
+.tiempo{background:#EEF3FB;border-radius:12px;padding:8px 12px;margin:0 0 10px;color:var(--navy);font-weight:700}
+.infm h3{font-size:13px;text-transform:uppercase;margin:14px 0 4px;color:#111}
 .acta{font-family:Georgia,"Times New Roman",serif;color:#111}
 .acta h2{text-align:center;font-size:17px;margin:4px 0 2px;color:#111}
 .acta .sub{text-align:center;font-size:12.5px;margin-bottom:12px}
@@ -295,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.4";
+const APP_VERSION = "9.5";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -325,6 +334,38 @@ function fd(f,h){if(!f)return"—";const d=new Date(f+"T"+(h||"00:00"));return d
 function fdt(s){if(!s)return"—";const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
 const mt=a=>new Date(a.fecha+"T"+(a.hora||"00:00")).getTime();
 const hTo=a=>(mt(a)-Date.now())/36e5;
+const IMD_CAL="https://imd.sevilla.org/apps/jjddmm_resultados/";
+function meteoHtml(L){L=L||[];if(!L.length)return"";const g=SES?.perfil?.rol==="gestor";
+  return L.map(m=>`<div class="met ${esc(m.nivel)}"><b>⚠️ ${esc(m.titulo)}</b>${m.texto?`<span>${esc(m.texto)}</span>`:""}<small>Fuente: AEMET. Es informativo: las suspensiones oficiales las publica el IMD en su <a href="${IMD_CAL}" target="_blank" rel="noopener">calendario</a>. Si tu pista no es segura, valora un acuerdo con el rival.</small></div>`).join("")
+   +(g?`<button class="full" style="margin:-4px 0 12px" onclick="avisoMeteo()">Enviar aviso a coordinadores</button>`:"")}
+const EST_P={noapta:"No apta",dudosa:"Dudosa",bien:"Ya está bien"};
+function hhmm(s){const d=new Date(s);return isNaN(d)?"":d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
+function pistasHtml(){const L=DATA.instalaciones||[];const co=SES?.perfil?.rol==="coord";if(!L.length&&!co)return"";
+  if(!L.length)return`<button class="full ib" style="margin:0 0 12px;min-height:48px" onclick="avisoPista()">${ICO.terreno}Avisar del estado de una pista</button>`;
+  return`<div class="card"><div class="sb"><b style="color:var(--navy)">Estado de pistas hoy</b>${co?`<button class="s" onclick="avisoPista()">Avisar</button>`:""}</div>
+  ${L.map(x=>`<div class="pist ${esc(x.estado)}"><b>${esc(x.instalacion)}</b><span class="pe ${esc(x.estado)}">${EST_P[x.estado]||esc(x.estado)}</span>${x.comentario?`<div style="font-size:13.5px;margin-top:2px">${esc(x.comentario)}</div>`:""}
+   <small>${esc(x.autor)} · ${esc(hhmm(x.actualizado||x.creado))}${x.tel?` · <a href="tel:${esc(x.tel)}">${esc(x.tel)}</a>`:""}</small>
+   ${x.mio?`<div class="row" style="margin-top:6px">${x.estado!=="bien"?`<button class="s" onclick="estPista('${esc(x.id)}','bien',this)">Ya está bien</button>`:""}<button class="s" onclick="estPista('${esc(x.id)}','borrar',this)">Quitar</button></div>`:""}</div>`).join("")}
+  <p class="note" style="margin:6px 0 0">Información de coordinadores. Las suspensiones oficiales las publica el IMD.</p></div>`}
+function avisoPista(){const lug=[...new Set((DATA.acuerdos||[]).map(a=>a.lugar).filter(Boolean))];
+  $("modalBox").innerHTML=`<h2 style="margin-top:0">Avisar del estado de una pista</h2>
+  <p class="note" style="margin-top:0">Lo verán todos los que abran la app hoy. No suspende nada: es información.</p>
+  <label for="piIn">Instalación</label><input id="piIn" list="piList" placeholder="Ej.: Club Labradores · pista 2"><datalist id="piList">${lug.map(l=>`<option value="${esc(l)}">`).join("")}</datalist>
+  <label>Estado</label><div class="seg seg2"><button type="button" id="piNo" class="on" onclick="PIE='noapta';this.classList.add('on');$('piDu').classList.remove('on')">Muy mojada / no apta</button><button type="button" id="piDu" onclick="PIE='dudosa';this.classList.add('on');$('piNo').classList.remove('on')">Dudosa</button></div>
+  <label for="piCo">Comentario (opcional)</label><textarea id="piCo" style="min-height:60px" placeholder="Ej.: charcos en toda la pista, no se recupera hoy"></textarea>
+  <div id="piErr"></div><div class="row end" style="margin-top:12px"><button onclick="closeModal(1)">Cancelar</button><button class="p" onclick="pubPista(this)">Publicar aviso</button></div>`;
+  PIE="noapta";$("modal").classList.remove("hide")}
+let PIE="noapta";
+async function pubPista(b){try{const j=await api("instalacionAviso",{instalacion:$("piIn").value,estado:PIE,comentario:$("piCo").value},b);DATA.instalaciones=j.instalaciones;closeModal();toast("Aviso publicado")}catch(e){fail("piErr",e)}}
+async function estPista(id,est,b){if(est==="borrar"&&!confirmar(b,"¿Quitar?"))return;try{const j=await api("instalacionEstado",{id,estado:est},b);DATA.instalaciones=j.instalaciones;render()}catch(e){toast(e.message)}}
+function avisoMeteo(){const m=(DATA.meteo||[])[0]||{};
+  $("modalBox").innerHTML=`<h2 style="margin-top:0">Aviso a coordinadores</h2><p class="note" style="margin-top:0">Se envía por correo a todos los coordinadores activos. Revisa el texto.</p>
+  <textarea id="amTx" style="min-height:170px">${esc(`${m.titulo||"Aviso meteorológico"} (AEMET).${m.texto?"\n"+m.texto:""}\n\nEs un aviso informativo: consulta el calendario del IMD por si hay suspensiones oficiales (${IMD_CAL}).\nSi tu pista no es segura o el desplazamiento es peligroso, propón un acuerdo con el rival desde la app antes de salir.`)}</textarea>
+  <div id="amErr"></div><div class="row end" style="margin-top:12px"><button onclick="closeModal(1)">Cancelar</button><button class="p" onclick="envMeteo(this)">Enviar</button></div>`;$("modal").classList.remove("hide")}
+async function envMeteo(b){if(!confirmar(b,"Pulsa para confirmar"))return;try{const j=await api("gestorAvisoMeteo",{texto:$("amTx").value},b);closeModal(1);toast(`Enviado a ${j.enviados} coordinadores`)}catch(e){fail("amErr",e)}}
+function minDesde(s){const t=new Date(s).getTime();return isNaN(t)?0:Math.floor((Date.now()-t)/6e4)}
+function faltaTxt(a){const m=Math.round((mt(a)-Date.now())/6e4);if(m<0)return"El partido ya ha empezado";const h=Math.floor(m/60);if(h>=24)return`Faltan ${Math.floor(h/24)} d ${h%24} h para el partido`;return`Faltan ${h?h+" h ":""}${m%60} min para el partido`}
+function waEquipo(a){return"https://wa.me/?text="+encodeURIComponent(`⚠️ PARTIDO SUSPENDIDO POR ACUERDO\n${a.local} – ${a.visitante}\n${fd(a.fecha,a.hora)} · ${a.lugar}\nMotivo: ${MOT_CORTO[a.motivo]||a.motivoTxt||""}\n\nNO HAY QUE DESPLAZARSE.\nCódigo del acuerdo: ${a.codigo}`)}
 function chip(e,a){const t=a&&e==="propuesto"&&SES?.perfil?.rol==="coord"&&!a.soyProponente?"Te toca responder":ESTADOS[e]||e;return`<span class="chip st-${e}">${esc(t)}</span>`}
 function U(v){return String(v||"").toUpperCase()}
 function catTxt(o){return((o.categoria||"")+" "+(o.genero||"")).trim().toUpperCase()}
@@ -392,7 +433,7 @@ function pintaNav(){let n=$("bnav");const r=SES?.perfil?.rol;document.body.class
   n.innerHTML=`<div class="in">${h}</div>`}
 function menuMas(){const r=SES.perfil.rol;const it=(ic,t,act)=>`<button class="mi" onclick="${act}">${ICO[ic]}${t}</button>`;
   $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')"):""}
-  ${r==="gestor"?it("trash","Borrar datos de la app","closeModal(1);go('gestor','reset')"):""}${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
+  ${r==="gestor"||r==="imd"?it("clip",r==="gestor"?"Informe para el IMD":"Informe","closeModal(1);go('"+r+"','informe')"):""}${r==="gestor"?it("trash","Borrar datos de la app","closeModal(1);go('gestor','reset')"):""}${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
   <button class="full" style="margin-top:12px" onclick="closeModal(1)">Cerrar</button>`;$("modal").classList.remove("hide")}
 
 /* ===== Contraseñas visibles ===== */
@@ -430,7 +471,7 @@ const RAIN=`<svg class="rain" viewBox="0 0 150 300" aria-hidden="true">${Array.f
 function tile(ic,t,sub,act,cls=""){return`<button class="tile ${cls}" onclick="${act}">${ICO[ic]}<div><b>${t}</b><span style="display:block">${sub}</span></div></button>`}
 const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 function ri(ic,t,sub,a){return`<button class="ri" onclick="${a}"><span class="ic2">${ICO[ic]}</span><span><b>${t}</b><span>${sub}</span></span>${CHEV}</button>`}
-function vHome(){const inst=!standalone()&&!INSTALL&&!isIOS();return`<div class="hm2">
+function vHome(){const inst=!standalone()&&!INSTALL&&!isIOS();afterFns.push(async()=>{try{const j=await api("meteo");const h=meteoHtml(j.meteo);if(h&&$("hMet")){$("hMet").innerHTML=h;encaja()}}catch(e){}});return`<div id="hMet"></div><div class="hm2">
 <section class="hcard">${RAIN}<div class="pill"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Primero, la seguridad de los menores</div>
 <h2>Que nadie se desplace en balde</h2><p>Con lluvia, avisos o imprevistos, equipos y árbitro acuerdan la suspensión antes de salir.</p>
 <div class="bt"><button onclick="go('registro')">${ICO.alta}Solicitar acceso de coordinador</button></div></section>
@@ -546,7 +587,7 @@ function vCoord(){const tab=VIEW.tab||"inicio";const A=DATA.acuerdos;
   if(tab==="inicio")return`<div class="hi"><b>Hola, ${esc(String(SES.perfil.nombre).split(" ")[0])}</b><span>${esc(SES.perfil.entidad||"")}</span></div>
   <div class="acts">${act("plus","Proponer suspensión","go('coord','nuevo')","","big")}
   ${act("inbox","Por responder","go('coord','pend')",pend.length,pend.length?"hot":"")}${act("list","Mis acuerdos","go('coord','mios')",mios.length)}
-  ${act("coord","Contactos","go('coord','dir')")}</div>
+  ${act("coord","Contactos","go('coord','dir')")}</div>${meteoHtml(DATA.meteo)}${pistasHtml()}
   ${prox.length?`<h3 class="note" style="margin:4px 0 8px">EN CURSO</h3>`+prox.map(item).join(""):""}`;
   if(tab==="pend")return pend.length?pend.map(item).join(""):`<div class="card" style="text-align:center"><p class="note">Nada por responder.</p><button class="p" onclick="go('coord','nuevo')">Proponer suspensión</button></div>`;
   if(tab==="mios")return mios.length?mios.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Aún no hay acuerdos.</p></div>`;
@@ -677,22 +718,24 @@ function item(a){const h=hTo(a);const cls=h<0||["rechazado","retirado","cerrado"
   return`<div class="item ${cls}" role="button" tabindex="0" onclick="openDetail('${esc(a.id)}')" onkeydown="if(event.key==='Enter')openDetail('${esc(a.id)}')">
   <div class="sb"><div class="t">${esc(a.local)} <i>vs</i> ${esc(a.visitante)}</div>${chip(a.estado,a)}</div>
   <div class="m">${esc(fd(a.fecha,a.hora))} · ${esc(a.lugar)}</div>
+  ${a.estado==="propuesto"&&a.soyProponente&&minDesde(a.creado)>=20&&hTo(a)>0&&hTo(a)<24?`<div class="m" style="color:#B3261E;font-weight:700">Sin respuesta · llámale</div>`:""}
   <div class="m">${esc(MOT_CORTO[a.motivo]||a.motivoTxt)}${a.aviso_aemet&&!/Sin aviso/i.test(a.aviso_aemet)?" "+esc(a.aviso_aemet):""} · ${esc(a.grupo||"")}</div></div>`}
 async function openDetail(id){const a=DATA.acuerdos.find(x=>x.id===id);if(!a)return;const r=SES.perfil.rol;let acc="";
   const otro=r==="coord"?(a.soyProponente?a.rival:a.proponente):null;
   if(r==="coord"&&a.estado==="propuesto"&&!a.soyProponente)acc=`${a.soyCandidato&&a.nCandidatos>1?`<div class="warn" style="margin-top:0">Se ha enviado a ${a.nCandidatos} posibles coordinadores de ${esc(a.propone==="local"?a.visitante:a.local)}. Si no eres tú, pulsa <b>«No soy el coordinador»</b>.</div><button class="full" style="margin-bottom:10px" onclick="noSoy('${esc(a.id)}',this)">No soy el coordinador</button>`:""}<label class="chk decl" style="margin-top:0"><input type="checkbox" id="rsDecl"><span>Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${esc(a.propone==="local"?a.visitante:a.local)}, inscrito en los JJDDMM.</span></label>
    <div class="bigbtns" style="margin-bottom:10px"><button class="ok2" onclick="responder('${esc(a.id)}',true,this)">Aceptar</button><button class="d" onclick="responder('${esc(a.id)}',false,this)">Rechazar</button></div>
    <textarea id="rsTxt" aria-label="Comentario" style="min-height:48px" placeholder="Comentario (obligatorio si rechazas)"></textarea><input id="rsJug" type="hidden" value="10"><div id="rsErr"></div>`;
-  if(r==="coord"&&a.estado==="propuesto"&&a.soyProponente)acc=`<div class="row" style="margin-bottom:10px"><button class="s d" onclick="retirar('${esc(a.id)}')">Anular propuesta</button></div>`;
+  if(r==="coord"&&a.estado==="propuesto"&&a.soyProponente)acc=`${minDesde(a.creado)>=20&&hTo(a)>0&&hTo(a)<24&&otro&&otro.tel?`<div class="urge">Sin respuesta desde hace ${minDesde(a.creado)} min. Llámale ahora.</div><a href="tel:${esc(otro.tel)}"><button class="ok2 full" style="min-height:56px;font-size:17px;margin-bottom:10px" type="button">Llamar a ${esc(otro.nombre.split(" ")[0])}</button></a>`:""}<div class="row" style="margin-bottom:10px"><button class="s d" onclick="retirar('${esc(a.id)}')">Anular propuesta</button></div>`;
   if(r==="arb"&&a.estado==="aceptado")acc=`<div class="card" style="background:var(--grnS);border-color:#BEE3CD">
    <input id="arNom" aria-label="Nombre y apellidos" placeholder="Nombre y apellidos" value="${esc(SES.perfil.nombre||"")}" ${SES.perfil.nombre?"readonly":""}>
    <p class="note" style="margin:6px 0 10px">DNI ${esc(SES.perfil.dni)} · árbitro designado</p><input id="arObs" type="hidden">
    <div id="arErr"></div><button class="ok2 full" style="min-height:56px;font-size:17px" onclick="firmar('${esc(a.id)}',this)">Firmar: no me desplazo</button></div>`;
   if(r==="arb"&&a.estado==="propuesto")acc=`<div class="warn">Sin acuerdo aún: se juega.</div>`;
-  const J=(+a.jug_local||0)+(+a.jug_visitante||0);
+  if(r==="coord"&&["aceptado","cerrado"].includes(a.estado))acc+=`<a href="${waEquipo(a)}" target="_blank" rel="noopener"><button class="wa full" style="min-height:56px;font-size:17px;margin-bottom:10px" type="button">Avisar a mi equipo por WhatsApp</button></a>`;
+  const tiempo=a.estado==="propuesto"&&hTo(a)>-1?`<div class="tiempo">⏱️ ${esc(faltaTxt(a))}</div>`:"";
   $("modalBox").innerHTML=`<div class="sb" style="margin-bottom:8px"><span class="code">${esc(a.codigo)}</span>${chip(a.estado,a)}</div>
   <h2 style="margin:0 0 4px;font-size:18px;color:var(--navy);overflow-wrap:anywhere">${esc(a.local)} <span style="color:var(--mut);font-weight:500">vs</span> ${esc(a.visitante)}</h2>
-  <p class="note" style="margin:0 0 12px">${esc(liga(a))}</p>
+  <p class="note" style="margin:0 0 12px">${esc(liga(a))}</p>${tiempo}
   ${otro&&otro.tel?`<div class="row" style="margin-bottom:12px">${waBtn(otro.tel,`Hola ${otro.nombre.split(" ")[0]}, sobre el partido ${a.local} – ${a.visitante} (${fd(a.fecha,a.hora)}), código ${a.codigo}: `,"WhatsApp a "+otro.nombre.split(" ")[0])}<a href="tel:${esc(otro.tel)}"><button class="s" type="button">Llamar</button></a></div>`:""}
   ${acc}
   ${a.fila_calendario?`<div class="pcard" style="margin:0 0 12px"><div class="note" style="margin-bottom:4px">Línea del calendario IMD</div><div style="font-size:13px;overflow-wrap:anywhere">${esc(a.fila_calendario)}</div></div>`:""}
@@ -727,7 +770,7 @@ async function firmar(id,b){const n=$("arNom").value.trim();
 function vArb(){const tab=VIEW.tab||"alertas";const A=DATA.acuerdos;
   const ac=A.filter(a=>a.estado==="aceptado").sort((x,y)=>mt(x)-mt(y));const neg=A.filter(a=>a.estado==="propuesto").sort((x,y)=>mt(x)-mt(y));
   let body="";
-  if(tab==="alertas")body=(ac.length?`<h3 class="note" style="margin:4px 0 8px">ACORDADOS · FALTA TU FIRMA</h3>`+ac.map(item).join(""):`<div class="card" style="text-align:center"><p class="note" style="margin:0">Nada pendiente. Si tu partido no está aquí, se juega.</p></div>`)
+  if(tab==="alertas")body=meteoHtml(DATA.meteo)+pistasHtml()+(ac.length?`<h3 class="note" style="margin:4px 0 8px">ACORDADOS · FALTA TU FIRMA</h3>`+ac.map(item).join(""):`<div class="card" style="text-align:center"><p class="note" style="margin:0">Nada pendiente. Si tu partido no está aquí, se juega.</p></div>`)
     +(neg.length?`<h3 class="note" style="margin:18px 0 8px">EN NEGOCIACIÓN · de momento se juega</h3>`+neg.map(item).join(""):"");
   if(tab==="ligas"){afterFns.push(filtrar);body=filtros(false)}
   return body}
@@ -742,13 +785,19 @@ function filtrar(){const v=id=>$(id)?.value||"";const f={q:v("fQ"),est:v("fEst")
 
 /* ===== IMD y gestión ===== */
 function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DATA.acuerdos;const n=e=>A.filter(a=>a.estado===e).length;
-  const cerr=A.filter(a=>a.estado==="cerrado");const ev=cerr.reduce((s,a)=>s+(+a.jug_local||0)+(+a.jug_visitante||0),0);let body="";
-  if(tab==="panel"){afterFns.push(filtrar);body=`<div class="kpis">
+  const acd=A.filter(a=>a.estado==="aceptado"||a.estado==="cerrado");const ev=acd.reduce((s,a)=>s+(+a.jug_local||10)+(+a.jug_visitante||10),0);let body="";
+  if(tab==="panel"){afterFns.push(filtrar);body=meteoHtml(DATA.meteo)+pistasHtml()+`<div class="kpis">
   <div class="kpi"><b>${n("propuesto")}</b><span>Pendientes del rival</span></div><div class="kpi"><b>${n("aceptado")}</b><span>Falta árbitro</span></div>
-  <div class="kpi"><b>${cerr.length}</b><span>Suspendidos por acuerdo</span></div><div class="kpi"><b>${n("rechazado")+n("retirado")}</b><span>Se juegan</span></div>
-  <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse</span></div><div class="kpi"><b>${cerr.length}</b><span>Árbitros sin desplazarse</span></div></div>
+  <div class="kpi"><b>${acd.length}</b><span>Suspendidos por acuerdo</span></div><div class="kpi"><b>${n("rechazado")+n("retirado")}</b><span>Se juegan</span></div>
+  <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse*</span></div><div class="kpi"><b>${acd.length}</b><span>Árbitros sin desplazarse</span></div></div>
+  <p class="note" style="margin:-4px 0 10px">* Estimación: 10 jugadores por equipo.</p>
   ${r==="imd"?`<div class="row" style="margin-bottom:10px"><button class="s" onclick="exportCSV()">Exportar CSV (Excel)</button></div>`:""}`+filtros(true)}
   if(tab==="coords"){afterFns.push(cargarCoords);body=`<div id="coordList"><div class="card"><p class="note">Cargando…</p></div></div>`}
+  if(tab==="informe")body=`<div class="card"><h2>${r==="gestor"?"Informe para el IMD":"Informe"}</h2>
+<label for="ifPer">Periodo</label><select id="ifPer" onchange="$('ifFe').classList.toggle('hide',this.value!=='otro')"><option value="mes">Este mes</option><option value="ant">Mes anterior</option><option value="temp">Temporada</option><option value="otro">Otras fechas</option></select>
+<div id="ifFe" class="g2 hide"><div><label for="ifD">Desde</label><input id="ifD" type="date"></div><div><label for="ifH">Hasta</label><input id="ifH" type="date"></div></div>
+${r==="gestor"?`<label for="ifCom">Comentario para el IMD (opcional)</label><textarea id="ifCom" class="nm" style="min-height:60px"></textarea>`:""}
+<div id="ifErr"></div><button class="p full" style="margin-top:12px" onclick="verInforme(this)">Ver informe</button></div>`;
   if(tab==="reset")body=`<div class="card"><h2>Borrar datos de la app</h2>
 <div class="err" style="margin-top:0">No se puede deshacer. Antes, si quieres conservarlo, descarga una copia de la hoja de cálculo.</div>
 <label class="chk"><input type="radio" name="rsAl" value="acuerdos" checked><span><b>Solo acuerdos</b>: acuerdos, historial, accesos de árbitros y fotos. Los coordinadores siguen dados de alta.</span></label>
@@ -773,6 +822,24 @@ async function eliminarU(id,nombre,b,forzar){
   try{await api("gestorEliminar",{id,forzar:!!b.dataset.forzar},b);toast(nombre+" eliminado. Le hemos enviado un correo para que vuelva a darse de alta.");cargarCoords()}
   catch(x){if(/acuerdo/.test(x.message)&&!b.dataset.forzar){b.dataset.forzar="1";b.textContent="Eliminar con sus acuerdos";toast(x.message)}else toast(x.message)}}
 async function estadoU(id,e,b){try{await api("gestorEstado",{id,estado:e},b);toast("Actualizado");cargarCoords()}catch(x){toast(x.message)}}
+function periodo(){const v=$("ifPer").value;const d=new Date();const f=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  if(v==="mes")return[f(new Date(d.getFullYear(),d.getMonth(),1)),f(new Date(d.getFullYear(),d.getMonth()+1,0))];
+  if(v==="ant")return[f(new Date(d.getFullYear(),d.getMonth()-1,1)),f(new Date(d.getFullYear(),d.getMonth(),0))];
+  if(v==="temp"){const y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return[y+"-09-01",(y+1)+"-07-31"]}
+  return[$("ifD").value,$("ifH").value]}
+let INF=null;
+async function verInforme(b){const[desde,hasta]=periodo();try{const j=await api("informe",{desde,hasta},b);INF=j.informe;INF.comentario=$("ifCom")?$("ifCom").value.trim():"";pintaInforme()}catch(e){fail("ifErr",e)}}
+function pintaInforme(){const x=INF;const g=SES.perfil.rol==="gestor";const ff=t=>t.split("-").reverse().join("/");
+  const tb=(o,n)=>Object.keys(o).length?`<table><tr><th>${n}</th><th style="width:20%">Nº</th></tr>${Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<tr><td>${esc(ESTADOS[k]||k)}</td><td>${o[k]}</td></tr>`).join("")}</table>`:"<p>—</p>";
+  $("modalBox").innerHTML=`<div id="printArea" class="acta infm"><h2>INFORME ACUERDO PREVIO · JJDDMM</h2><div class="sub">Periodo: ${ff(x.desde)} – ${ff(x.hasta)}</div>
+  ${x.comentario?`<p style="border-left:4px solid #E3A30C;padding:6px 10px;background:#FFF6E5;white-space:pre-wrap">${esc(x.comentario)}</p>`:""}
+  <table><tr><th>Propuestas</th><td>${x.total}</td></tr><tr><th>Suspendidos por acuerdo</th><td>${x.acordados}</td></tr><tr><th>Menores sin desplazarse*</th><td>${x.menores}</td></tr><tr><th>Árbitros sin desplazarse</th><td>${x.arbitros}</td></tr></table>
+  <h3>Estado de las propuestas</h3>${tb(x.estados,"Estado")}<h3>Motivos (acordados)</h3>${tb(x.motivos,"Motivo")}<h3>Por deporte</h3>${tb(x.deportes,"Deporte")}<h3>Por distrito</h3>${tb(x.distritos,"Distrito")}
+  <h3>Detalle</h3>${x.lista.length?`<table><tr><th style="width:22%">Código</th><th style="width:auto">Partido</th><th style="width:24%">Estado</th></tr>${x.lista.map(a=>`<tr><td>${esc(a.codigo)}<br><small>${ff(a.fecha)} ${esc(a.hora)}</small></td><td>${esc(a.local)} – ${esc(a.visitante)}<br><small>${esc(a.deporte)} · ${esc(a.lugar)}</small></td><td>${esc(ESTADOS[a.estado]||a.estado)}</td></tr>`).join("")}</table>`:"<p>Sin propuestas en el periodo.</p>"}
+  <div class="foot">* Estimación: 10 jugadores por equipo en cada partido suspendido por acuerdo. Generado con Acuerdo Previo · App propiedad de Escuela &amp; Deporte.</div></div>
+  <div id="ifErr2"></div><div class="row end noprint" style="margin-top:12px"><button onclick="closeModal(1)">Cerrar</button><button onclick="window.print()">Descargar PDF</button>${g?`<button class="p" onclick="envInforme(this)">Enviar al IMD</button>`:""}</div>`;
+  $("modal").classList.remove("hide")}
+async function envInforme(b){if(!confirmar(b,"Pulsa para confirmar"))return;try{const j=await api("informe",{desde:INF.desde,hasta:INF.hasta,comentario:INF.comentario,enviar:true},b);toast("Informe enviado a "+j.informe.enviadoA)}catch(e){fail("ifErr2",e)}}
 async function resetApp(b){const al=(document.querySelector('input[name=rsAl]:checked')||{}).value||"acuerdos";
   if($("rsConf").value.trim().toUpperCase()!=="BORRAR")return fail("rsErr",new Error("Escribe BORRAR para confirmar."));
   try{const j=await api("gestorReset",{alcance:al,pass:$("rsPass").value,confirmar:$("rsConf").value},b);const x=j.borrado;

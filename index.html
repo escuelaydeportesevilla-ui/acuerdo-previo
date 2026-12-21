@@ -295,7 +295,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.3";
+const APP_VERSION = "9.4";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbwRbhaEyCx99XLkerI5h_bKLLGy1S49PeOLeMrgGHxuYXRAEP_T8OAUH9Aq5qp-2oyFrw/exec";
@@ -574,7 +574,7 @@ function vNuevo(){ROL="";MOT="";AEM="";RIVS=[];FILA=null;window._RSUG=[];
   return`<div class="card"><h2 style="margin:0 0 4px">Proponer suspensión</h2>
 <div class="paso"><span class="n">1</span><b>Pega la línea de tu partido</b></div>
 <p class="note" style="margin:0 0 6px">Abre la <a href="https://imd.sevilla.org/apps/jjddmm_resultados/" onclick="try{sessionStorage.setItem('ap_volver',Date.now())}catch(e){}"><b>consulta de calendarios del IMD</b></a>, copia la fila del partido y vuelve atrás: la app te traerá aquí para pegarla.</p>
-<textarea id="nvPaste" style="min-height:70px" aria-label="Línea del calendario" placeholder="19/12/2026 17:30 FUTSAL RC LABRADORES ALEVIN B GIRALDA SUR FUTSAL 0-0 CLUB REAL CIRCULO…" oninput="clearTimeout(window._pt);window._pt=setTimeout(leerFila,350)"></textarea>
+<textarea id="nvPaste" style="min-height:70px" aria-label="Línea del calendario" placeholder="Mantén pulsado aquí y elige Pegar" oninput="clearTimeout(window._pt);window._pt=setTimeout(leerFila,350)"></textarea>
 <div id="nvPartido"></div>
 <div id="paso2" class="hide"><div class="paso"><span class="n">2</span><b>Coordinador del equipo rival</b></div>
 <p class="note" style="margin:0 0 6px">Su nombre y móvil figuran en «Datos de los equipos» del calendario del IMD.</p><div id="nvSug"></div>

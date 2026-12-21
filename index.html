@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "10.0";
+const APP_VERSION = "10.1";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -794,8 +794,8 @@ function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DAT
   if(tab==="panel"){afterFns.push(filtrar);body=meteoHtml(DATA.meteo)+pistasHtml()+`<div class="kpis">
   <div class="kpi"><b>${n("propuesto")}</b><span>Pendientes del rival</span></div><div class="kpi"><b>${n("aceptado")}</b><span>Falta árbitro</span></div>
   <div class="kpi"><b>${acd.length}</b><span>Suspendidos por acuerdo</span></div><div class="kpi"><b>${n("rechazado")+n("retirado")}</b><span>Se juegan</span></div>
-  <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse*</span></div><div class="kpi"><b>${acd.length}</b><span>Árbitros sin desplazarse</span></div></div>
-  <p class="note" style="margin:-4px 0 10px">* Estimación: 10 jugadores por equipo.</p>
+  <div class="kpi"><b>${ev}</b><span>Menores sin desplazarse (estimación)</span></div><div class="kpi"><b>${acd.length}</b><span>Árbitros sin desplazarse</span></div></div>
+  <p class="note" style="margin:-4px 0 10px">Estimación: se calculan 10 jugadores por equipo en cada partido suspendido por acuerdo. No es un recuento real.</p>
   ${r==="imd"?`<div class="row" style="margin-bottom:10px"><button class="s" onclick="exportCSV()">Exportar CSV (Excel)</button></div>`:""}`+filtros(true)}
   if(tab==="coords"){afterFns.push(cargarCoords);body=`<div id="coordList"><div class="card"><p class="note">Cargando…</p></div></div>`}
   if(tab==="informe")body=`<div class="card"><h2>${r==="gestor"?"Informe para el IMD":"Informe"}</h2>
@@ -838,10 +838,10 @@ function pintaInforme(){const x=INF;const g=SES.perfil.rol==="gestor";const ff=t
   const tb=(o,n)=>Object.keys(o).length?`<table><tr><th>${n}</th><th style="width:20%">Nº</th></tr>${Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>`<tr><td>${esc(ESTADOS[k]||k)}</td><td>${o[k]}</td></tr>`).join("")}</table>`:"<p>—</p>";
   $("modalBox").innerHTML=`<div id="printArea" class="acta infm"><h2>INFORME ACUERDO PREVIO · JJDDMM</h2><div class="sub">Periodo: ${ff(x.desde)} – ${ff(x.hasta)}</div>
   ${x.comentario?`<p style="border-left:4px solid #E3A30C;padding:6px 10px;background:#FFF6E5;white-space:pre-wrap">${esc(x.comentario)}</p>`:""}
-  <table><tr><th>Propuestas</th><td>${x.total}</td></tr><tr><th>Suspendidos por acuerdo</th><td>${x.acordados}</td></tr><tr><th>Menores sin desplazarse*</th><td>${x.menores}</td></tr><tr><th>Árbitros sin desplazarse</th><td>${x.arbitros}</td></tr></table>
+  <table><tr><th>Propuestas</th><td>${x.total}</td></tr><tr><th>Suspendidos por acuerdo</th><td>${x.acordados}</td></tr><tr><th>Menores sin desplazarse (estimación)</th><td>${x.menores}</td></tr><tr><th>Árbitros sin desplazarse</th><td>${x.arbitros}</td></tr></table>
   <h3>Estado de las propuestas</h3>${tb(x.estados,"Estado")}<h3>Motivos (acordados)</h3>${tb(x.motivos,"Motivo")}<h3>Por deporte</h3>${tb(x.deportes,"Deporte")}<h3>Por distrito</h3>${tb(x.distritos,"Distrito")}
   <h3>Detalle</h3>${x.lista.length?`<table><tr><th style="width:22%">Código</th><th style="width:auto">Partido</th><th style="width:24%">Estado</th></tr>${x.lista.map(a=>`<tr><td>${esc(a.codigo)}<br><small>${ff(a.fecha)} ${esc(a.hora)}</small></td><td>${esc(a.local)} – ${esc(a.visitante)}<br><small>${esc(a.deporte)} · ${esc(a.lugar)}</small></td><td>${esc(ESTADOS[a.estado]||a.estado)}</td></tr>`).join("")}</table>`:"<p>Sin propuestas en el periodo.</p>"}
-  <div class="foot">* Estimación: 10 jugadores por equipo en cada partido suspendido por acuerdo. Generado con Acuerdo Previo · App propiedad de Escuela &amp; Deporte.</div></div>
+  <div class="foot">Estimación: se calculan 10 jugadores por equipo en cada partido suspendido por acuerdo; no es un recuento real. Generado con Acuerdo Previo · App propiedad de Escuela &amp; Deporte.</div></div>
   <div id="ifErr2"></div><div class="row end noprint" style="margin-top:12px"><button onclick="closeModal(1)">Cerrar</button><button onclick="window.print()">Descargar PDF</button>${g?`<button class="p" onclick="envInforme(this)">Enviar al IMD</button>`:""}</div>`;
   $("modal").classList.remove("hide")}
 async function envInforme(b){if(!confirmar(b,"Pulsa para confirmar"))return;try{const j=await api("informe",{desde:INF.desde,hasta:INF.hasta,comentario:INF.comentario,enviar:true},b);toast("Informe enviado a "+j.informe.enviadoA)}catch(e){fail("ifErr2",e)}}

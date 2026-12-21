@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.9";
+const APP_VERSION = "10.0";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -589,7 +589,7 @@ function vCoord(){const tab=VIEW.tab||"inicio";const A=DATA.acuerdos;
   ${act("inbox","Por responder","go('coord','pend')",pend.length,pend.length?"hot":"")}${act("list","Mis acuerdos","go('coord','mios')",mios.length)}
   ${act("coord","Contactos","go('coord','dir')")}</div>${meteoHtml(DATA.meteo)}${pistasHtml()}
   ${prox.length?`<h3 class="note" style="margin:4px 0 8px">EN CURSO</h3>`+prox.map(item).join(""):""}`;
-  if(tab==="pend")return pend.length?pend.map(item).join(""):`<div class="card" style="text-align:center"><p class="note">Nada por responder.</p><button class="p" onclick="go('coord','nuevo')">Proponer suspensión</button></div>`;
+  if(tab==="pend")return pend.length?pend.map(item).join(""):`<div class="card" style="text-align:center"><p class="note" style="margin:0">Nada por responder.</p></div>`;
   if(tab==="mios")return mios.length?mios.map(item).join(""):`<div class="card"><p class="note" style="margin:0">Aún no hay acuerdos.</p></div>`;
   if(tab==="nuevo")return vNuevo();
   if(tab==="dir")return vDir();
@@ -757,7 +757,12 @@ function confirmar(b,txt){if(b.dataset.ok)return true;b.dataset.ok="1";b.dataset
 async function responder(id,ok,b){const txt=$("rsTxt").value.trim();
   if(ok&&!$("rsDecl").checked)return fail("rsErr",new Error("Marca la declaración responsable para aceptar."));
   if(!ok&&txt.length<5)return fail("rsErr",new Error("Indica el motivo del rechazo."));
-  try{await api("responder",{id,aceptar:ok,declaracion:ok?true:false,texto:txt,jugadores:$("rsJug").value},b);closeModal();toast(ok?"Aceptado. Los árbitros ya lo ven.":"Rechazado. El partido se juega.")}catch(e){fail("rsErr",e)}}
+  try{await api("responder",{id,aceptar:ok,declaracion:ok?true:false,texto:txt,jugadores:$("rsJug").value},b);const a=DATA.acuerdos.find(x=>x.id===id)||{};closeModal(1);VIEW.v="coord";VIEW.tab="inicio";pintaNav();
+    $("app").innerHTML=`<div class="card" style="text-align:center;padding:28px 18px"><div style="font-size:52px;line-height:1;color:${ok?"var(--grn)":"#B3261E"}">${ok?"✓":"✕"}</div>
+     <h2 style="margin:8px 0 4px;font-size:24px">${ok?"ACEPTADO":"RECHAZADO"}</h2><p style="font-weight:700;margin:0 0 6px">${ok?"No hay que desplazarse":"El partido se juega"}</p>
+     <p class="note" style="margin:0 0 16px">${esc(a.local||"")} – ${esc(a.visitante||"")}<br>${esc(fd(a.fecha,a.hora))}${ok?"<br>Los árbitros ya lo ven.":""}</p>
+     ${ok&&a.codigo?`<a href="${waEquipo(a)}" target="_blank" rel="noopener"><button class="wa full" style="min-height:54px;font-size:16px;margin-bottom:10px" type="button">Avisar a mi equipo por WhatsApp</button></a>`:""}
+     <button class="full" style="min-height:50px" onclick="go('coord','inicio')">Volver a inicio</button></div>`;window.scrollTo(0,0);cargar().then(pintaNav).catch(()=>{})}catch(e){fail("rsErr",e)}}
 async function noSoy(id,b){if(!confirmar(b,"Pulsa para confirmar"))return;try{await api("noSoyYo",{id},b);closeModal();toast("Hecho. Ya no te aparecerá.")}catch(e){toast(e.message)}}
 function retirar(id){$("modalBox").insertAdjacentHTML("afterbegin",`<div class="warn">¿Anular la propuesta? El partido se jugará. <button class="s d" id="cfRok">Sí, anular</button></div>`);
   $("cfRok").onclick=async()=>{try{await api("retirar",{id},$("cfRok"));closeModal();toast("Propuesta anulada")}catch(e){toast(e.message)}}}

@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.6";
+const APP_VERSION = "9.7";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -341,7 +341,7 @@ function meteoHtml(L){L=L||[];if(!L.length)return"";const g=SES?.perfil?.rol==="
 const EST_P={noapta:"No apta",dudosa:"Dudosa",bien:"Ya está bien"};
 function hhmm(s){const d=new Date(s);return isNaN(d)?"":d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
 function pistasHtml(){const L=DATA.instalaciones||[];const co=SES?.perfil?.rol==="coord";if(!L.length&&!co)return"";
-  if(!L.length)return`<button class="full ib" style="margin:0 0 12px;min-height:48px" onclick="avisoPista()">${ICO.terreno}Avisar del estado de una pista</button>`;
+  if(!L.length)return`<button class="full ib" style="margin:0 0 12px;min-height:48px" onclick="avisoPista()">${ICO.pista}Avisar del estado de una pista</button>`;
   return`<div class="card"><div class="sb"><b style="color:var(--navy)">Estado de pistas hoy</b>${co?`<button class="s" onclick="avisoPista()">Avisar</button>`:""}</div>
   ${L.map(x=>`<div class="pist ${esc(x.estado)}"><b>${esc(x.instalacion)}</b><span class="pe ${esc(x.estado)}">${EST_P[x.estado]||esc(x.estado)}</span>${x.comentario?`<div style="font-size:13.5px;margin-top:2px">${esc(x.comentario)}</div>`:""}
    <small>${esc(x.autor)} · ${esc(hhmm(x.actualizado||x.creado))}${x.tel?` · <a href="tel:${esc(x.tel)}">${esc(x.tel)}</a>`:""}</small>
@@ -443,7 +443,7 @@ function pw(id,ac,extra=""){return`<div class="pw"><input id="${id}" type="passw
 function verPw(id,b){const i=$(id);const v=i.type==="password";i.type=v?"text":"password";i.classList.toggle("nm",true);b.innerHTML=v?EYE_OFF:EYE;b.setAttribute("aria-label",v?"Ocultar contraseña":"Mostrar contraseña");i.focus()}
 
 /* ===== Portada y acceso ===== */
-const ICO={trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+const ICO={pista:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg>',
  inbox:'<svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>',
  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',

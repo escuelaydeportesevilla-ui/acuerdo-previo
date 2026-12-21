@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.7";
+const APP_VERSION = "9.8";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -350,9 +350,9 @@ function pistasHtml(){const L=DATA.instalaciones||[];const co=SES?.perfil?.rol==
 function avisoPista(){const lug=[...new Set((DATA.acuerdos||[]).map(a=>a.lugar).filter(Boolean))];
   $("modalBox").innerHTML=`<h2 style="margin-top:0">Avisar del estado de una pista</h2>
   <p class="note" style="margin-top:0">Lo verán todos los que abran la app hoy. No suspende nada: es información.</p>
-  <label for="piIn">Instalación</label><input id="piIn" list="piList" placeholder="Ej.: Club Labradores · pista 2"><datalist id="piList">${lug.map(l=>`<option value="${esc(l)}">`).join("")}</datalist>
+  <label for="piIn">Instalación</label><input id="piIn" list="piList" placeholder="Nombre de la instalación, como sale en el calendario"><datalist id="piList">${lug.map(l=>`<option value="${esc(l)}">`).join("")}</datalist>
   <label>Estado</label><div class="seg seg2"><button type="button" id="piNo" class="on" onclick="PIE='noapta';this.classList.add('on');$('piDu').classList.remove('on')">Muy mojada / no apta</button><button type="button" id="piDu" onclick="PIE='dudosa';this.classList.add('on');$('piNo').classList.remove('on')">Dudosa</button></div>
-  <label for="piCo">Comentario (opcional)</label><textarea id="piCo" style="min-height:60px" placeholder="Ej.: charcos en toda la pista, no se recupera hoy"></textarea>
+  <label for="piCo">Comentario (opcional)</label><textarea id="piCo" style="min-height:60px" placeholder="Describe brevemente el estado"></textarea>
   <div id="piErr"></div><div class="row end" style="margin-top:12px"><button onclick="closeModal(1)">Cancelar</button><button class="p" onclick="pubPista(this)">Publicar aviso</button></div>`;
   PIE="noapta";$("modal").classList.remove("hide")}
 let PIE="noapta";
@@ -553,9 +553,9 @@ function leeChips(id){return[...document.querySelectorAll("#"+id+" button.on")].
 const eqOk=e=>!e.estado||e.estado==="activo";
 function eqEstado(e){return e.estado==="pendiente"?`<span class="chip st-propuesto">Pendiente de validar</span>`:e.estado==="rechazado"?`<span class="chip st-rechazado">No validado</span>`:e.nombre?`<span class="chip st-cerrado">Validado</span>`:""}
 function eqBox(e={}){return`<div class="eq eqr"><div class="sb" style="margin-top:8px"><span><b style="color:var(--navy);font-size:14px">Equipo</b></span><button class="ghost s" type="button" onclick="this.closest('.eqr').remove()">Quitar</button></div>
-<label>Nombre exacto en el calendario IMD</label><input class="eqN" value="${esc(e.nombre||"")}" placeholder="FUTSAL RC LABRADORES ALEVIN B" autocapitalize="characters">
+<label>Nombre exacto en el calendario IMD</label><input class="eqN" value="${esc(e.nombre||"")}" placeholder="Nombre del equipo" autocapitalize="characters">
 <div class="g2"><div><label>Deporte</label><select class="eqD">${opts(DEPORTES,e.deporte)}</select></div><div><label>Categoría</label><select class="eqC">${opts(CATEGORIAS,e.categoria)}</select></div>
-<div><label>Género</label><select class="eqG">${opts(GENEROS,e.genero)}</select></div><div><label>Grupo</label><input class="eqGr" value="${esc(e.grupo||"")}" placeholder="T-02" autocapitalize="characters"></div></div>
+<div><label>Género</label><select class="eqG">${opts(GENEROS,e.genero)}</select></div><div><label>Grupo</label><input class="eqGr" value="${esc(e.grupo||"")}" placeholder="Grupo" autocapitalize="characters"></div></div>
 <label>Distrito competición</label><select class="eqDi">${opts(DISTRITOS,e.distrito)}</select>
 <label>Campo donde jugáis de local</label><input class="eqCa" value="${esc(e.campo||"")}" placeholder="Como sale en «Lugar» del calendario"></div>`}
 function leerEquipos(){return[...document.querySelectorAll(".eqr")].map(r=>({nombre:r.querySelector(".eqN").value.trim(),deporte:r.querySelector(".eqD").value,categoria:r.querySelector(".eqC").value,genero:r.querySelector(".eqG").value,grupo:r.querySelector(".eqGr").value.trim(),distrito:r.querySelector(".eqDi").value,campo:r.querySelector(".eqCa").value.trim()})).filter(x=>x.nombre)}

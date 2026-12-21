@@ -39,7 +39,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 
 input,select,textarea{display:block;width:100%;max-width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid #D6D2C6;border-radius:9px;background:#fff;color:var(--ink);min-height:44px}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}
 input[type=checkbox]{min-height:0}
-input:not([type=email]):not([type=password]):not([type=url]):not(.nm),textarea{text-transform:uppercase}
+input:not([type=email]):not([type=password]):not([type=url]):not([type=file]):not(.nm),textarea:not(.nm){text-transform:uppercase}
 input::placeholder,textarea::placeholder{text-transform:none}
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--ora)}
@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "9.8";
+const APP_VERSION = "9.9";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";

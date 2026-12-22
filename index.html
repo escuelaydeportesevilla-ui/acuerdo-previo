@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#E5A50A">
 <title>Acuerdo Previo · JJDDMM</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Acuerdo Previo">
@@ -285,12 +285,12 @@ footer a{color:var(--navy)}
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="Acuerdo Previo" onclick="cierraSplash()"><div class="top"></div>
-  <div class="app"><img src="icons/icon-512.png" alt=""><h1>Acuerdo Previo</h1><div class="sub">Juegos Deportivos Municipales</div></div>
+  <div class="app"><img src="icons/icon-512.png?v=2" alt=""><h1>Acuerdo Previo</h1><div class="sub">Juegos Deportivos Municipales</div></div>
   <div class="imd" id="splImd"></div>
   <div class="ed"><img src="icons/logo-ed.jpg" alt="Escuela & Deporte"><div class="bar"><i></i></div><div class="note">Toca para continuar</div></div>
 </div>
 <header><div class="wrap">
-  <img src="icons/icon-192.png" alt="">
+  <img src="icons/icon-192.png?v=2" alt="">
   <div class="tt"><h1>Acuerdo Previo</h1><small id="hdrSub">Juegos Deportivos Municipales · Sevilla</small></div>
   <button id="btnOut" class="s hide" onclick="logout()">Salir</button>
 </div></header>
@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "10.5";
+const APP_VERSION = "10.6";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -390,8 +390,8 @@ if(isIOS()){const m=document.querySelector('meta[name=viewport]');m&&m.setAttrib
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(!SES)render()});
 addEventListener("appinstalled",()=>{INSTALL=null;toast("App instalada");render()});
 function vInstall(){if(standalone())return"";
-  if(INSTALL)return`<div class="install"><img src="icons/icon-192.png" alt=""><div><b>Instala la app</b><span>Acceso directo en tu pantalla de inicio</span></div><button class="s" onclick="instalar()">Instalar</button></div>`;
-  if(isIOS())return`<div class="install"><img src="icons/icon-192.png" alt=""><div><b>Instala la app en tu iPhone</b><span>Pulsa Compartir y luego «Añadir a pantalla de inicio»</span></div></div>`;
+  if(INSTALL)return`<div class="install"><img src="icons/icon-192.png?v=2" alt=""><div><b>Instala la app</b><span>Acceso directo en tu pantalla de inicio</span></div><button class="s" onclick="instalar()">Instalar</button></div>`;
+  if(isIOS())return`<div class="install"><img src="icons/icon-192.png?v=2" alt=""><div><b>Instala la app en tu iPhone</b><span>Pulsa Compartir y luego «Añadir a pantalla de inicio»</span></div></div>`;
   return""}
 async function instalar(){if(!INSTALL)return;INSTALL.prompt();await INSTALL.userChoice;INSTALL=null;render()}
 

@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "10.3";
+const APP_VERSION = "10.4";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -317,7 +317,7 @@ const MOTIVOS={meteo:"Aviso o amenaza meteorológica (AEMET)",lluvia:"Lluvia que
 const MOT_CORTO={meteo:"Aviso AEMET",lluvia:"Lluvia",terreno:"Pista no apta",cierre:"Instalación cerrada",urgencia:"Urgencia",otra:"Otra causa"};
 const ESTADOS={propuesto:"Pendiente del rival",aceptado:"Acordado · falta árbitro",cerrado:"Suspendido · nadie se desplaza",rechazado:"Rechazada · se juega",retirado:"Anulada · se juega"};
 
-let DEP="";try{DEP=localStorage.getItem("ap_dep")||""}catch(e){}
+let DEP="",CAT="";try{DEP=localStorage.getItem("ap_dep")||"";CAT=localStorage.getItem("ap_cat")||""}catch(e){}
 let SES=null;try{SES=JSON.parse(localStorage.getItem("ap_ses")||"null")}catch(e){}
 let DATA={acuerdos:[],config:{antelacion:3}};let DIR=null;
 let VIEW={v:"home",tab:null,f:{}};
@@ -335,9 +335,11 @@ function fdt(s){if(!s)return"—";const d=new Date(s);return isNaN(d)?s:d.toLoca
 const mt=a=>new Date(a.fecha+"T"+(a.hora||"00:00")).getTime();
 const hTo=a=>(mt(a)-Date.now())/36e5;
 /* Convocados por equipo (máximo en acta) según las circulares JJDDMM 2025-26 del IMD; hockey y pádel: mínimo para jugar */
-const MIN_JUG={"futbol sala":12,"futbol siete":14,"baloncesto":12,"voleibol":14,"hockey sobre patines":4,"hockey linea":4,"padel":6,"tenis":1};
-function minJug(d){const k=String(d||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();return MIN_JUG[k]||0}
-const NOTA_MIN="* Dato aproximado, solo estadístico: jugadores convocados por equipo según las circulares 2025-26 del IMD (fútbol sala 12, fútbol siete 14, baloncesto 12, voleibol 14; hockey 4 y pádel 6) por los dos equipos de cada partido suspendido. No es un recuento real.";
+const MIN_JUG={"futbol sala":12,"futbol siete":14,"baloncesto":12,"voleibol":14,"hockey sobre patines":4,"hockey linea":4};
+const CAT_MENORES=["prebenjamin","benjamin","alevin","infantil","cadete","juvenil","mini femenina"];
+function sinT(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
+function minJug(a){return CAT_MENORES.includes(sinT(a.categoria))?(MIN_JUG[sinT(a.deporte)]||0):0}
+const NOTA_MIN="* Dato aproximado, solo estadístico. Cuenta solo categorías de menores (prebenjamín a juvenil) y los jugadores convocados por equipo según las circulares 2025-26 del IMD (fútbol sala 12, fútbol siete 14, baloncesto 12, voleibol 14, hockey 4), por los dos equipos de cada partido suspendido. No es un recuento real.";
 const IMD_CAL="https://imd.sevilla.org/apps/jjddmm_resultados/";
 function meteoHtml(L){L=L||[];if(!L.length)return"";const g=SES?.perfil?.rol==="gestor";
   return L.map(m=>`<div class="met ${esc(m.nivel)}"><b>⚠️ ${esc(m.titulo)}</b>${m.texto?`<span>${esc(m.texto)}</span>`:""}<small>Fuente: AEMET. Es informativo: las suspensiones oficiales las publica el IMD en su <a href="${IMD_CAL}" target="_blank" rel="noopener">calendario</a>. Si tu pista no es segura, valora un acuerdo con el rival.</small></div>`).join("")
@@ -671,6 +673,7 @@ function pintaPartido(){const f=FILA;const okk=f.fecha&&f.hora&&f.local&&f.visit
    <label>Visitante</label><input value="${esc(f.visitante)}" onchange="FILA.visitante=this.value.toUpperCase();pintaPartido()">
    <label>Lugar</label><input value="${esc(f.lugar)}" onchange="FILA.lugar=this.value.toUpperCase();pintaPartido()"></details></div>
    ${okk?`<label for="nvDep" style="margin-top:12px">Deporte</label><select id="nvDep" onchange="DEP=this.value;try{localStorage.setItem('ap_dep',DEP)}catch(e){}"><option value="">Elige el deporte</option>${DEPORTES.map(d=>`<option ${d===DEP?"selected":""}>${esc(d)}</option>`).join("")}</select>
+   <label for="nvCat" style="margin-top:12px">Categoría</label><select id="nvCat" onchange="CAT=this.value;try{localStorage.setItem('ap_cat',CAT)}catch(e){}"><option value="">Elige la categoría</option>${CATEGORIAS.map(d=>`<option ${d===CAT?"selected":""}>${esc(d)}</option>`).join("")}</select>
    <label style="margin-top:12px">¿Cuál es tu equipo?</label><div class="seg seg2"><button type="button" class="${ROL==="local"?"on":""}" onclick="ROL='local';pintaPartido()">${esc(f.local)}</button><button type="button" class="${ROL==="visitante"?"on":""}" onclick="ROL='visitante';pintaPartido()">${esc(f.visitante)}</button></div>`:""}`;
   const listo=okk&&ROL;["paso2","paso3"].forEach(i=>$(i).classList.toggle("hide",!listo));
   if(listo){const mio=ROL==="local"?f.local:f.visitante;$("nvDeclTxt").textContent=`Declaro bajo mi responsabilidad que soy el/la coordinador/a responsable de ${mio}, inscrito en los JJDDMM, y que la causa es sobrevenida y real.`;
@@ -701,12 +704,12 @@ function invitar(){const rv=FILA?(ROL==="local"?FILA.visitante:FILA.local):"tu e
   location.href=waUrl("",t)}
 async function crear(b){const f=FILA;const er=[];
   if(!f||!f.fecha||!f.hora||!f.local||!f.visitante)er.push("Pega la línea del partido.");if(f&&!ROL)er.push("Indica cuál es tu equipo.");
-  if(!DEP)er.push("Elige el deporte.");if(!RIVS.length)er.push("Elige al coordinador rival.");if(!MOT)er.push("Elige el motivo.");if(!f?.lugar)er.push("Falta el lugar (corrígelo en «Corregir datos»).");
+  if(!DEP)er.push("Elige el deporte.");if(!CAT)er.push("Elige la categoría.");if(!RIVS.length)er.push("Elige al coordinador rival.");if(!MOT)er.push("Elige el motivo.");if(!f?.lugar)er.push("Falta el lugar (corrígelo en «Corregir datos»).");
   if(!$("nvDecl").checked)er.push("Marca la declaración responsable.");
   if($("nvProp")?.checked&&(!$("nvNFe").value||!$("nvNHo").value))er.push("Indica la nueva fecha y hora.");
   if(er.length)return fail("nvMsg",new Error(er.join(" ")));
   const mio=ROL==="local"?f.local:f.visitante;const e=(SES.perfil.equipos||[]).find(x=>norm(x.nombre)===norm(mio))||{};const g=id=>$(id).value.trim();
-  const d={fila:f.raw,competicion:competicion(),temporada:temporada(),deporte:DEP,categoria:e.categoria||"",genero:e.genero||"",distrito:g("nvDis"),grupo:e.grupo||"",jornada:f.jornada,
+  const d={fila:f.raw,competicion:competicion(),temporada:temporada(),deporte:DEP,categoria:CAT,genero:e.genero||"",distrito:g("nvDis"),grupo:e.grupo||"",jornada:f.jornada,
     fecha:f.fecha,hora:f.hora,local:f.local,visitante:f.visitante,lugar:f.lugar,propone:ROL,rival_ids:RIVS.map(x=>x.id),declaracion:true,
     motivo:MOT,aviso_aemet:MOT==="meteo"?(AEM||"Sin aviso (previsión)"):"",justificacion:g("nvJus"),jugadores:"10",propuesta:$("nvProp").checked?"fecha":"imd",nueva_fecha:g("nvNFe"),nueva_hora:g("nvNHo"),nuevo_lugar:g("nvNTe")};
   try{d.foto=await readImg($("nvFoto").files[0]);const j=await api("crear",{datos:d},b);
@@ -794,7 +797,7 @@ function filtrar(){const v=id=>$(id)?.value||"";const f={q:v("fQ"),est:v("fEst")
 
 /* ===== IMD y gestión ===== */
 function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DATA.acuerdos;const n=e=>A.filter(a=>a.estado===e).length;
-  const acd=A.filter(a=>a.estado==="aceptado"||a.estado==="cerrado");const ev=acd.reduce((s,a)=>s+2*minJug(a.deporte),0);let body="";
+  const acd=A.filter(a=>a.estado==="aceptado"||a.estado==="cerrado");const ev=acd.reduce((s,a)=>s+2*minJug(a),0);let body="";
   if(tab==="panel"){afterFns.push(filtrar);body=meteoHtml(DATA.meteo)+pistasHtml()+`<div class="kpis">
   <div class="kpi"><b>${n("propuesto")}</b><span>Pendientes del rival</span></div><div class="kpi"><b>${n("aceptado")}</b><span>Falta árbitro</span></div>
   <div class="kpi"><b>${acd.length}</b><span>Suspendidos por acuerdo</span></div><div class="kpi"><b>${n("rechazado")+n("retirado")}</b><span>Se juegan</span></div>

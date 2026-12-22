@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "10.4";
+const APP_VERSION = "10.5";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -858,7 +858,7 @@ async function resetApp(b){const al=(document.querySelector('input[name=rsAl]:ch
     toast(`Borrado: ${x.Acuerdos||0} acuerdos${al==="todo"?`, ${x.Coordinadores||0} coordinadores`:""} y ${x.fotos||0} fotos`);await cargar();go("gestor","panel")}catch(e){fail("rsErr",e)}}
 async function cargarAccesos(){try{const j=await api("gestorAccesosArb");$("accList").innerHTML=`<div class="card"><h2>Accesos de árbitros</h2>${j.accesos.map(x=>`<div class="dir"><b>${esc(x.dni)}</b> ${esc(x.nombre)}<div class="note">${esc(fdt(x.fecha))} · ${esc(x.resultado)}</div></div>`).join("")||'<p class="note">Sin accesos.</p>'}</div>`}catch(e){$("accList").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 function exportCSV(){const cols=["codigo","estado","competicion","deporte","categoria","genero","distrito","grupo","jornada","fecha","hora","local","visitante","lugar","propone","motivoTxt","aviso_aemet","justificacion","propuesta","nueva_fecha","nueva_hora","nuevo_lugar","jug_local","jug_visitante","arbitro_nombre","arbitro_dni","arbitro_firma","creado"];
-  const csv="\ufeff"+[cols.join(";"),...DATA.acuerdos.map(a=>cols.map(c=>`"${String(c==="estado"?ESTADOS[a.estado]||a.estado:a[c]??"").replace(/"/g,'""')}"`).join(";"))].join("\n");
+  const csv="\ufeff"+[cols.join(";"),...DATA.acuerdos.map(a=>cols.map(c=>{let v=String(c==="estado"?ESTADOS[a.estado]||a.estado:a[c]??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return`"${v.replace(/"/g,'""')}"`}).join(";"))].join("\n");
   const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));l.download="acuerdos_jjddmm_"+new Date().toLocaleDateString("sv-SE")+".csv";document.body.appendChild(l);l.click();l.remove()}
 
 /* ===== Acta ===== */

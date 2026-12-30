@@ -304,7 +304,7 @@ footer a{color:var(--navy)}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 
 <script>
-const APP_VERSION = "10.6";
+const APP_VERSION = "10.7";
 const MOSTRAR_LOGO_IMD = true;
 const TEXTO_LOGO_IMD = "Propuesta para el"; // con autorización del IMD: "En colaboración con"
 const API_URL = "https://script.google.com/macros/s/AKfycbxH056oOueFTyXbLmaaRc0CgnFSDXR2FRE3h8z4qOEyfy5qxHqtMhDaoi8lCNUizzUc/exec";
@@ -406,6 +406,17 @@ async function api(action,data={},btn){
   finally{$("ld").classList.add("hide");if(btn)btn.disabled=false}}
 function setSes(s){SES=s;try{s?localStorage.setItem("ap_ses",JSON.stringify(s)):localStorage.removeItem("ap_ses")}catch(e){}}
 async function cargar(){DATA=await api("listar")}
+let EQ=null,EQT="";
+async function cargarEq(){if(!EQ){try{const j=await api("equipos");EQ=j.equipos||[];EQT=j.temporada}catch(e){EQ=[]}}return EQ}
+function claveEq(t){return sinT(t).toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function eqDe(nombre,dep){const k=claveEq(nombre);if(!k||!EQ)return[];const L=EQ.filter(x=>!dep||sinT(x.d)===sinT(dep));
+  const ex=L.filter(x=>claveEq(x.e)===k);if(ex.length)return ex;return k.length>=6?L.filter(x=>{const q=claveEq(x.e);return q.length>=6&&(q.includes(k)||k.includes(q))}):[]}
+function telDe(x){return String(x||"").replace(/\D/g,"").slice(-9)}
+function enApp(tel){const t=telDe(tel);return t&&(DIR||[]).find(u=>!u.yo&&telDe(u.tel)===t)}
+function eqCard(x,proponer){const u=enApp(x.t);const rv=FILA?(ROL==="local"?FILA.visitante:FILA.local):x.e;
+  return`<div class="dir"><b>${esc(x.c||"Coordinador sin nombre")}</b><div class="note">${esc(x.e)} · ${esc(x.d)}${x.t?` · ${esc(x.t)}`:""}</div>
+  <div class="row" style="margin-top:6px">${u?(proponer?`<button class="p" type="button" onclick="addCo('${esc(u.id)}')">Elegir · está en la app</button>`:`<span class="pe bien">En la app</span>`):`<span class="pe">Aún no está en la app</span>`}
+  ${x.t?`<a href="tel:${esc(x.t)}"><button class="s" type="button">Llamar</button></a>${telWa(x.t)?waBtn(x.t,u?`Hola. Soy ${SES.perfil.nombre}. `:`Hola. Soy ${SES.perfil.nombre}. Quiero proponerte suspender nuestro partido${FILA?" del "+fd(FILA.fecha,FILA.hora):""} (${rv}). Date de alta en Acuerdo Previo, es un minuto: ${location.origin+location.pathname}`,u?"WhatsApp":"Invitar"):""}`:""}</div></div>`}
 async function cargarDir(){if(!DIR){const j=await api("directorio");DIR=j.coordinadores}return DIR}
 function fail(id,e){$(id).innerHTML=`<div class="err">${esc(e.message)}</div>`;$(id).scrollIntoView({block:"nearest"})}
 
@@ -439,7 +450,7 @@ function pintaNav(){let n=$("bnav");const r=SES?.perfil?.rol;document.body.class
   n.innerHTML=`<div class="in">${h}</div>`}
 function menuMas(){const r=SES.perfil.rol;const it=(ic,t,act)=>`<button class="mi" onclick="${act}">${ICO[ic]}${t}</button>`;
   $("modalBox").innerHTML=`<div class="sheet">${r==="coord"?it("coord","Contactos de coordinadores","closeModal(1);go('coord','dir')"):""}
-  ${r==="gestor"||r==="imd"?it("clip",r==="gestor"?"Informe para el IMD":"Informe","closeModal(1);go('"+r+"','informe')"):""}${r==="gestor"?it("trash","Borrar datos de la app","closeModal(1);go('gestor','reset')"):""}${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
+  ${r==="gestor"||r==="imd"?it("clip",r==="gestor"?"Informe para el IMD":"Informe","closeModal(1);go('"+r+"','informe')"):""}${r==="gestor"?it("list","Equipos del IMD","closeModal(1);go('gestor','equiposimd')"):""}${r==="gestor"?it("trash","Borrar datos de la app","closeModal(1);go('gestor','reset')"):""}${it("como","Cómo funciona","closeModal(1);go('info','como')")}${it("norma","Normativa","closeModal(1);go('info','norma')")}${it("out","Cerrar sesión","closeModal(1);logout()")}</div>
   <button class="full" style="margin-top:12px" onclick="closeModal(1)">Cerrar</button>`;$("modal").classList.remove("hide")}
 
 /* ===== Contraseñas visibles ===== */
@@ -610,10 +621,13 @@ async function guardarEquipos(b){const eq=leerEquipos();
   try{const j=await api("misEquipos",{equipos:eq,deportes:leeChips("meDep"),categorias:leeChips("meCat"),entidad:$("meEnt").value.trim()},b);setSes(Object.assign(SES,{perfil:j.perfil}));DIR=null;toast("Perfil guardado");go("coord","equipos")}catch(e){fail("meErr",e)}}
 async function vincular(b){try{const j=await api("vincularCodigo",{codigo:$("cdIn").value},b);await cargar();openDetail(j.id)}catch(e){fail("cdErr",e)}}
 
-function vDir(){afterFns.push(filtraDir);return`<div class="card"><h2>Contactos</h2><input id="dQ" oninput="filtraDir()" aria-label="Buscar" placeholder="Buscar por nombre o teléfono"><div id="dRes"></div></div>`}
+function vDir(){afterFns.push(async()=>{await cargarEq();filtraDir()});return`<div class="card"><h2>Contactos</h2><input id="dQ" oninput="filtraDir()" aria-label="Buscar" placeholder="Buscar por nombre, teléfono o equipo"><div id="dRes"></div></div>`}
 function filtraDir(){const q=norm($("dQ").value);const L=(DIR||[]).filter(u=>!u.yo&&(!q||(norm(u.nombre).includes(q)||(q.replace(/\D/g,"")&&String(u.tel||"").replace(/\D/g,"").includes(q.replace(/\D/g,""))))));
   $("dRes").innerHTML=L.map(u=>`<div class="dir"><b>${esc(u.nombre)}</b> <span class="note">· ${esc(u.tel)}</span>
-   <div class="row" style="margin-top:6px"><a href="tel:${esc(u.tel)}"><button class="s" type="button">Llamar</button></a>${telWa(u.tel)?waBtn(u.tel,"Hola, soy "+SES.perfil.nombre+". ","WhatsApp"):""}</div></div>`).join("")||`<p class="note">Sin resultados.</p>`}
+   <div class="row" style="margin-top:6px"><a href="tel:${esc(u.tel)}"><button class="s" type="button">Llamar</button></a>${telWa(u.tel)?waBtn(u.tel,"Hola, soy "+SES.perfil.nombre+". ","WhatsApp"):""}</div></div>`).join("")
+  +(()=>{if(!q||!EQ||!EQ.length)return"";const k=claveEq($("dQ").value);const E=EQ.filter(x=>claveEq(x.e).includes(k)||norm(x.c).includes(q)).slice(0,15);
+    return E.length?`<h3 class="note" style="margin:14px 0 4px">EQUIPOS DEL CALENDARIO IMD (${esc(EQT)})</h3>`+E.map(x=>eqCard(x,false)).join(""):""})()
+  ||`<p class="note">Sin resultados.</p>`;if(!$("dRes").innerHTML.trim())$("dRes").innerHTML=`<p class="note">Sin resultados.</p>`}
 
 /* --- Nueva propuesta: línea del calendario + coordinador rival + declaración --- */
 let ROL="",MOT="",AEM="",RIVS=[],FILA=null;
@@ -672,7 +686,7 @@ function pintaPartido(){const f=FILA;const okk=f.fecha&&f.hora&&f.local&&f.visit
    <label>Local</label><input value="${esc(f.local)}" onchange="FILA.local=this.value.toUpperCase();pintaPartido()">
    <label>Visitante</label><input value="${esc(f.visitante)}" onchange="FILA.visitante=this.value.toUpperCase();pintaPartido()">
    <label>Lugar</label><input value="${esc(f.lugar)}" onchange="FILA.lugar=this.value.toUpperCase();pintaPartido()"></details></div>
-   ${okk?`<label for="nvDep" style="margin-top:12px">Deporte</label><select id="nvDep" onchange="DEP=this.value;try{localStorage.setItem('ap_dep',DEP)}catch(e){}"><option value="">Elige el deporte</option>${DEPORTES.map(d=>`<option ${d===DEP?"selected":""}>${esc(d)}</option>`).join("")}</select>
+   ${okk?`<label for="nvDep" style="margin-top:12px">Deporte</label><select id="nvDep" onchange="DEP=this.value;try{localStorage.setItem('ap_dep',DEP)}catch(e){};if(ROL)pintaCo()"><option value="">Elige el deporte</option>${DEPORTES.map(d=>`<option ${d===DEP?"selected":""}>${esc(d)}</option>`).join("")}</select>
    <label for="nvCat" style="margin-top:12px">Categoría</label><select id="nvCat" onchange="CAT=this.value;try{localStorage.setItem('ap_cat',CAT)}catch(e){}"><option value="">Elige la categoría</option>${CATEGORIAS.map(d=>`<option ${d===CAT?"selected":""}>${esc(d)}</option>`).join("")}</select>
    <label style="margin-top:12px">¿Cuál es tu equipo?</label><div class="seg seg2"><button type="button" class="${ROL==="local"?"on":""}" onclick="ROL='local';pintaPartido()">${esc(f.local)}</button><button type="button" class="${ROL==="visitante"?"on":""}" onclick="ROL='visitante';pintaPartido()">${esc(f.visitante)}</button></div>`:""}`;
   const listo=okk&&ROL;["paso2","paso3"].forEach(i=>$(i).classList.toggle("hide",!listo));
@@ -680,7 +694,7 @@ function pintaPartido(){const f=FILA;const okk=f.fecha&&f.hora&&f.local&&f.visit
     sugerirCo()}}
 const STOP=new Set(["club","colegio","futsal","futbol","sala","sevilla","escuela","deportivo","deportiva","asociacion","union","real","alevin","infantil","benjamin","prebenjamin","cadete","juvenil","senior","mixto","femenino","masculino","sscc","triana"]);
 function claves(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w))}
-function sugerirCo(){pintaCo()}
+async function sugerirCo(){pintaCo();await Promise.all([cargarEq(),cargarDir()]);pintaCo()}
 function buscaCo(){const box=$("nvCoRes");const toks=String($("nvCoQ").value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
   const dig=String($("nvCoQ").value).replace(/\D/g,"").replace(/^0034|^34(?=\d{9}$)/,"");
   const L=(DIR||[]).filter(u=>{if(u.yo)return false;if(!toks.length)return false;if(dig.length>=6&&String(u.tel||"").replace(/\D/g,"").includes(dig))return true;const hay=norm(u.nombre)+" "+String(u.tel||"").replace(/\D/g,"");return toks.every(t=>hay.includes(t))}).slice(0,8);
@@ -698,6 +712,8 @@ async function deContactos(){const m=$("nvCtMsg");try{const r=await navigator.co
 function addCo(id){const u=(DIR||[]).find(x=>x.id===id);if(u)RIVS=[u];$("nvCoQ").value="";$("nvCoRes").classList.add("hide");pintaCo()}
 function togCo(id){const i=RIVS.findIndex(x=>x.id===id);if(i>=0)RIVS.splice(i,1);else addCo(id);pintaCo()}
 function pintaCo(){const c=$("nvSug");if(!c)return;const u=RIVS[0];
+  if(!u&&FILA&&ROL&&EQ){const rv=ROL==="local"?FILA.visitante:FILA.local;const L=eqDe(rv,DEP).slice(0,3);
+    if(L.length){c.innerHTML=`<p class="note" style="margin:0 0 4px">Según el calendario del IMD (${esc(EQT)}):</p>`+L.map(x=>eqCard(x,true)).join("");return}}
   c.innerHTML=u?`<label class="cand on"><input type="checkbox" checked onchange="RIVS=[];pintaCo()"><span class="q"><b>${esc(u.nombre)}</b><span>${esc(u.tel)}</span></span></label>`:""}
 function invitar(){const rv=FILA?(ROL==="local"?FILA.visitante:FILA.local):"tu equipo";const url=location.origin+location.pathname;
   const t=`Hola. Soy ${SES.perfil.nombre}. Quiero proponerte suspender nuestro partido${FILA?" del "+fd(FILA.fecha,FILA.hora):""} (${rv}). Date de alta en Acuerdo Previo, es un minuto: ${url}`;
@@ -810,6 +826,13 @@ function vPanel(){const r=SES.perfil.rol;const tab=VIEW.tab||"panel";const A=DAT
 <div id="ifFe" class="g2 hide"><div><label for="ifD">Desde</label><input id="ifD" type="date"></div><div><label for="ifH">Hasta</label><input id="ifH" type="date"></div></div>
 ${r==="gestor"?`<label for="ifCom">Comentario para el IMD (opcional)</label><textarea id="ifCom" class="nm" style="min-height:60px"></textarea>`:""}
 <div id="ifErr"></div><button class="p full" style="margin-top:12px" onclick="verInforme(this)">Ver informe</button></div>`;
+  if(tab==="equiposimd"){afterFns.push(cargaResEq);const y=new Date().getMonth()>=7?new Date().getFullYear():new Date().getFullYear()-1;const T=[y-1,y,y+1].map(a=>a+"-"+(a+1));
+    body=`<div class="card"><h2>Equipos del IMD</h2><p class="note" style="margin-top:0">Sube los calendarios en PDF del IMD. La app lee la tabla «Datos de los equipos» (equipo, coordinador y teléfono) para que los coordinadores encuentren a su rival.</p>
+<div class="g2"><div><label for="ieT">Temporada</label><select id="ieT">${T.map(t=>`<option ${t===y+"-"+(y+1)?"selected":""}>${t}</option>`).join("")}</select></div>
+<div><label for="ieD">Deporte</label><select id="ieD"><option value="">Elige</option>${DEPORTES.map(d=>`<option>${esc(d)}</option>`).join("")}</select></div></div>
+<label for="ieF">Calendarios en PDF (puedes elegir varios)</label><input id="ieF" type="file" accept="application/pdf" multiple>
+<div id="ieErr"></div><button class="p full" style="margin-top:12px" onclick="leerPdfs(this)">Leer PDF</button></div>
+<div id="iePrev"></div><div class="card"><h3 style="margin-top:0">Importados</h3><div id="ieRes"><p class="note">Cargando…</p></div></div>`}
   if(tab==="reset")body=`<div class="card"><h2>Borrar datos de la app</h2>
 <div class="err" style="margin-top:0">No se puede deshacer. Antes, si quieres conservarlo, descarga una copia de la hoja de cálculo.</div>
 <label class="chk"><input type="radio" name="rsAl" value="acuerdos" checked><span><b>Solo acuerdos</b>: acuerdos, historial, accesos de árbitros y fotos. Los coordinadores siguen dados de alta.</span></label>
@@ -852,6 +875,37 @@ function pintaInforme(){const x=INF;const g=SES.perfil.rol==="gestor";const ff=t
   <div id="ifErr2"></div><div class="row end noprint" style="margin-top:12px"><button onclick="closeModal(1)">Cerrar</button><button onclick="window.print()">Descargar PDF</button>${g?`<button class="p" onclick="envInforme(this)">Enviar al IMD</button>`:""}</div>`;
   $("modal").classList.remove("hide")}
 async function envInforme(b){if(!confirmar(b,"Pulsa para confirmar"))return;try{const j=await api("informe",{desde:INF.desde,hasta:INF.hasta,comentario:INF.comentario,enviar:true},b);toast("Informe enviado a "+j.informe.enviadoA)}catch(e){fail("ifErr2",e)}}
+let IMPORT=[];
+async function pdfLib(){if(window.pdfjsLib)return window.pdfjsLib;await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=ok;sc.onerror=()=>ko(new Error("No se pudo cargar el lector de PDF. Revisa la conexión."));document.head.appendChild(sc)});
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return window.pdfjsLib}
+const RE_TELC=/^(?:\+?34)?\s*([6789](?:\s?\d){8})$/;
+async function leerUnPdf(lib,file){const pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];let tabla=false;
+  for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();
+    const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0}));
+    const filas=[];it.sort((a,b)=>b.y-a.y||a.x-b.x).forEach(i=>{const f=filas.find(r=>Math.abs(r.y-i.y)<3);f?f.it.push(i):filas.push({y:i.y,it:[i]})});
+    filas.forEach(r=>{r.it.sort((a,b)=>a.x-b.x);const cel=[];r.it.forEach(i=>{const u=cel[cel.length-1];if(u&&i.x-(u.x2)<6){u.s+=(i.x-u.x2>1?" ":"")+i.s;u.x2=i.x+i.w}else cel.push({s:i.s,x:i.x,x2:i.x+i.w})});
+      const txt=cel.map(c=>c.s).join(" ");
+      if(/DATOS\s+DE\s+LOS\s+EQUIPOS/i.test(txt)){tabla=true;return}
+      if(!tabla)return;
+      const k=cel.findIndex(c=>RE_TELC.test(c.s));
+      if(k<0){if(cel.length===1&&/^[A-ZÁÉÍÓÚÑ\s]{5,}$/.test(txt)&&txt===txt.toUpperCase())tabla=false;else if(cel.length>=2&&cel.length<=4&&!/\d{2}\/\d{2}/.test(txt))out.push({equipo:cel[0].s,coordinador:cel[1].s,tel:""});return}
+      if(k===0)return;out.push({equipo:cel[0].s,coordinador:cel.slice(1,k).map(c=>c.s).join(" "),tel:cel[k].s.replace(/\D/g,"").slice(-9)})})}
+  return out}
+async function leerPdfs(b){const fs=[...($("ieF").files||[])];if(!$("ieD").value)return fail("ieErr",new Error("Elige el deporte."));if(!fs.length)return fail("ieErr",new Error("Elige al menos un PDF."));
+  b.disabled=true;const t0=b.textContent;b.textContent="Leyendo…";$("ieErr").innerHTML="";
+  try{const lib=await pdfLib();let L=[];for(const f of fs){const r=await leerUnPdf(lib,f);L=L.concat(r)}
+    const v={};IMPORT=L.filter(x=>{const k=claveEq(x.equipo);if(!k||v[k])return false;v[k]=1;return true});
+    if(!IMPORT.length)throw new Error("No he encontrado la tabla «Datos de los equipos» en esos PDF.");
+    $("iePrev").innerHTML=`<div class="card"><h3 style="margin-top:0">${IMPORT.length} equipos leídos</h3><p class="note" style="margin-top:0">Revisa y desmarca los que no estén bien.</p>
+    ${IMPORT.map((x,i)=>`<label class="chk" style="align-items:flex-start"><input type="checkbox" checked data-i="${i}"><span><b>${esc(x.equipo)}</b><br><span class="note">${esc(x.coordinador||"—")} · ${esc(x.tel||"sin teléfono")}</span></span></label>`).join("")}
+    <div id="ieErr2"></div><button class="p full" style="margin-top:10px" onclick="guardaEq(this)">Guardar en ${esc($("ieD").value)} · ${esc($("ieT").value)}</button></div>`;
+    $("iePrev").scrollIntoView({block:"start"})}catch(e){fail("ieErr",e)}finally{b.disabled=false;b.textContent=t0}}
+async function guardaEq(b){const sel=[...document.querySelectorAll("#iePrev input[data-i]:checked")].map(c=>IMPORT[+c.dataset.i]);if(!sel.length)return fail("ieErr2",new Error("No hay equipos marcados."));
+  try{const j=await api("gestorImportarEquipos",{temporada:$("ieT").value,deporte:$("ieD").value,filas:sel},b);toast(`${j.nuevos} nuevos · ${j.actualizados} actualizados`);$("iePrev").innerHTML="";$("ieF").value="";EQ=null;pintaResEq(j.resumen)}catch(e){fail("ieErr2",e)}}
+async function cargaResEq(){try{const j=await api("gestorEquiposResumen");pintaResEq(j.resumen,j.temporada)}catch(e){$("ieRes").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+function pintaResEq(R,act){$("ieRes").innerHTML=R.length?`<table class="tb" style="width:100%"><tr><th style="text-align:left">Temporada</th><th style="text-align:left">Deporte</th><th>Equipos</th><th></th></tr>${R.map(x=>`<tr><td>${esc(x.temporada)}</td><td>${esc(x.deporte)}</td><td style="text-align:center">${x.n}</td><td><button class="s" onclick="borraEq('${esc(x.temporada)}','${esc(x.deporte)}',this)">Borrar</button></td></tr>`).join("")}</table>
+  <p class="note">Los coordinadores solo ven la temporada en curso${act?` (${esc(act)})`:""}.</p>`:`<p class="note">Aún no hay equipos importados.</p>`}
+async function borraEq(t,d,b){if(!confirmar(b,"¿Seguro?"))return;try{const j=await api("gestorBorrarEquipos",{temporada:t,deporte:d},b);EQ=null;pintaResEq(j.resumen);toast(j.borrados+" borrados")}catch(e){toast(e.message)}}
 async function resetApp(b){const al=(document.querySelector('input[name=rsAl]:checked')||{}).value||"acuerdos";
   if($("rsConf").value.trim().toUpperCase()!=="BORRAR")return fail("rsErr",new Error("Escribe BORRAR para confirmar."));
   try{const j=await api("gestorReset",{alcance:al,pass:$("rsPass").value,confirmar:$("rsConf").value},b);const x=j.borrado;
